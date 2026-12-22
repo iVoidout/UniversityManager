@@ -1,11 +1,545 @@
 {
   "version": 4,
   "targets": {
-    "net10.0": {}
+    "net10.0": {
+      "Microsoft.Bcl.Cryptography/11.0.0-rc.3.26522.148": {
+        "type": "package",
+        "compile": {
+          "lib/net10.0/Microsoft.Bcl.Cryptography.dll": {
+            "related": ".xml"
+          }
+        },
+        "runtime": {
+          "lib/net10.0/Microsoft.Bcl.Cryptography.dll": {
+            "related": ".xml"
+          }
+        },
+        "build": {
+          "buildTransitive/net10.0/_._": {}
+        }
+      },
+      "Microsoft.Data.SqlClient/8.0.0": {
+        "type": "package",
+        "dependencies": {
+          "Microsoft.Bcl.Cryptography": "10.0.15",
+          "Microsoft.Data.SqlClient.Extensions.Abstractions": "[8.0.0, 9.0.0)",
+          "Microsoft.Data.SqlClient.Internal.Logging": "[8.0.0, 9.0.0)",
+          "Microsoft.Data.SqlClient.SNI.runtime": "[8.0.0, 9.0.0)",
+          "Microsoft.SqlServer.Server": "[1.0.0, 2.0.0)",
+          "System.Configuration.ConfigurationManager": "10.0.15",
+          "System.Security.Cryptography.Pkcs": "10.0.15"
+        },
+        "compile": {
+          "ref/net10.0/Microsoft.Data.SqlClient.dll": {
+            "related": ".xml"
+          }
+        },
+        "runtime": {
+          "lib/net10.0/Microsoft.Data.SqlClient.dll": {
+            "related": ".xml"
+          }
+        },
+        "resource": {
+          "lib/net10.0/cs/Microsoft.Data.SqlClient.resources.dll": {
+            "locale": "cs"
+          },
+          "lib/net10.0/de/Microsoft.Data.SqlClient.resources.dll": {
+            "locale": "de"
+          },
+          "lib/net10.0/es/Microsoft.Data.SqlClient.resources.dll": {
+            "locale": "es"
+          },
+          "lib/net10.0/fr/Microsoft.Data.SqlClient.resources.dll": {
+            "locale": "fr"
+          },
+          "lib/net10.0/it/Microsoft.Data.SqlClient.resources.dll": {
+            "locale": "it"
+          },
+          "lib/net10.0/ja/Microsoft.Data.SqlClient.resources.dll": {
+            "locale": "ja"
+          },
+          "lib/net10.0/ko/Microsoft.Data.SqlClient.resources.dll": {
+            "locale": "ko"
+          },
+          "lib/net10.0/pl/Microsoft.Data.SqlClient.resources.dll": {
+            "locale": "pl"
+          },
+          "lib/net10.0/pt-BR/Microsoft.Data.SqlClient.resources.dll": {
+            "locale": "pt-BR"
+          },
+          "lib/net10.0/ru/Microsoft.Data.SqlClient.resources.dll": {
+            "locale": "ru"
+          },
+          "lib/net10.0/tr/Microsoft.Data.SqlClient.resources.dll": {
+            "locale": "tr"
+          },
+          "lib/net10.0/zh-Hans/Microsoft.Data.SqlClient.resources.dll": {
+            "locale": "zh-Hans"
+          },
+          "lib/net10.0/zh-Hant/Microsoft.Data.SqlClient.resources.dll": {
+            "locale": "zh-Hant"
+          }
+        },
+        "build": {
+          "buildTransitive/Microsoft.Data.SqlClient.targets": {}
+        }
+      },
+      "Microsoft.Data.SqlClient.Extensions.Abstractions/8.0.0": {
+        "type": "package",
+        "dependencies": {
+          "Microsoft.Data.SqlClient.Internal.Logging": "[8.0.0, 9.0.0)",
+          "System.Configuration.ConfigurationManager": "10.0.15"
+        },
+        "compile": {
+          "lib/net10.0/Microsoft.Data.SqlClient.Extensions.Abstractions.dll": {
+            "related": ".xml"
+          }
+        },
+        "runtime": {
+          "lib/net10.0/Microsoft.Data.SqlClient.Extensions.Abstractions.dll": {
+            "related": ".xml"
+          }
+        },
+        "resource": {
+          "lib/net10.0/cs/Microsoft.Data.SqlClient.Extensions.Abstractions.resources.dll": {
+            "locale": "cs"
+          },
+          "lib/net10.0/de/Microsoft.Data.SqlClient.Extensions.Abstractions.resources.dll": {
+            "locale": "de"
+          },
+          "lib/net10.0/es/Microsoft.Data.SqlClient.Extensions.Abstractions.resources.dll": {
+            "locale": "es"
+          },
+          "lib/net10.0/fr/Microsoft.Data.SqlClient.Extensions.Abstractions.resources.dll": {
+            "locale": "fr"
+          },
+          "lib/net10.0/it/Microsoft.Data.SqlClient.Extensions.Abstractions.resources.dll": {
+            "locale": "it"
+          },
+          "lib/net10.0/ja/Microsoft.Data.SqlClient.Extensions.Abstractions.resources.dll": {
+            "locale": "ja"
+          },
+          "lib/net10.0/ko/Microsoft.Data.SqlClient.Extensions.Abstractions.resources.dll": {
+            "locale": "ko"
+          },
+          "lib/net10.0/pl/Microsoft.Data.SqlClient.Extensions.Abstractions.resources.dll": {
+            "locale": "pl"
+          },
+          "lib/net10.0/pt-BR/Microsoft.Data.SqlClient.Extensions.Abstractions.resources.dll": {
+            "locale": "pt-BR"
+          },
+          "lib/net10.0/ru/Microsoft.Data.SqlClient.Extensions.Abstractions.resources.dll": {
+            "locale": "ru"
+          },
+          "lib/net10.0/tr/Microsoft.Data.SqlClient.Extensions.Abstractions.resources.dll": {
+            "locale": "tr"
+          },
+          "lib/net10.0/zh-Hans/Microsoft.Data.SqlClient.Extensions.Abstractions.resources.dll": {
+            "locale": "zh-Hans"
+          },
+          "lib/net10.0/zh-Hant/Microsoft.Data.SqlClient.Extensions.Abstractions.resources.dll": {
+            "locale": "zh-Hant"
+          }
+        }
+      },
+      "Microsoft.Data.SqlClient.Internal.Logging/8.0.0": {
+        "type": "package",
+        "compile": {
+          "lib/netstandard2.0/Microsoft.Data.SqlClient.Internal.Logging.dll": {
+            "related": ".xml"
+          }
+        },
+        "runtime": {
+          "lib/netstandard2.0/Microsoft.Data.SqlClient.Internal.Logging.dll": {
+            "related": ".xml"
+          }
+        }
+      },
+      "Microsoft.Data.SqlClient.SNI.runtime/8.0.0": {
+        "type": "package",
+        "runtimeTargets": {
+          "runtimes/win-arm64/native/Microsoft.Data.SqlClient.SNI.dll": {
+            "assetType": "native",
+            "rid": "win-arm64"
+          },
+          "runtimes/win-x64/native/Microsoft.Data.SqlClient.SNI.dll": {
+            "assetType": "native",
+            "rid": "win-x64"
+          },
+          "runtimes/win-x86/native/Microsoft.Data.SqlClient.SNI.dll": {
+            "assetType": "native",
+            "rid": "win-x86"
+          }
+        }
+      },
+      "Microsoft.SqlServer.Server/1.0.0": {
+        "type": "package",
+        "compile": {
+          "lib/netstandard2.0/Microsoft.SqlServer.Server.dll": {
+            "related": ".pdb;.xml"
+          }
+        },
+        "runtime": {
+          "lib/netstandard2.0/Microsoft.SqlServer.Server.dll": {
+            "related": ".pdb;.xml"
+          }
+        }
+      },
+      "System.Configuration.ConfigurationManager/10.0.15": {
+        "type": "package",
+        "dependencies": {
+          "System.Security.Cryptography.ProtectedData": "10.0.15"
+        },
+        "compile": {
+          "lib/net10.0/System.Configuration.ConfigurationManager.dll": {
+            "related": ".xml"
+          }
+        },
+        "runtime": {
+          "lib/net10.0/System.Configuration.ConfigurationManager.dll": {
+            "related": ".xml"
+          }
+        },
+        "build": {
+          "buildTransitive/net8.0/_._": {}
+        }
+      },
+      "System.Security.Cryptography.Pkcs/10.0.15": {
+        "type": "package",
+        "compile": {
+          "lib/net10.0/System.Security.Cryptography.Pkcs.dll": {
+            "related": ".xml"
+          }
+        },
+        "runtime": {
+          "lib/net10.0/System.Security.Cryptography.Pkcs.dll": {
+            "related": ".xml"
+          }
+        },
+        "build": {
+          "buildTransitive/net8.0/_._": {}
+        },
+        "runtimeTargets": {
+          "runtimes/win/lib/net10.0/System.Security.Cryptography.Pkcs.dll": {
+            "assetType": "runtime",
+            "rid": "win"
+          }
+        }
+      },
+      "System.Security.Cryptography.ProtectedData/10.0.15": {
+        "type": "package",
+        "compile": {
+          "lib/net10.0/System.Security.Cryptography.ProtectedData.dll": {
+            "related": ".xml"
+          }
+        },
+        "runtime": {
+          "lib/net10.0/System.Security.Cryptography.ProtectedData.dll": {
+            "related": ".xml"
+          }
+        },
+        "build": {
+          "buildTransitive/net8.0/_._": {}
+        }
+      }
+    }
   },
-  "libraries": {},
+  "libraries": {
+    "Microsoft.Bcl.Cryptography/11.0.0-rc.3.26522.148": {
+      "sha512": "clHP5joGX7jUE/R9xRWAHm7mqHahSIyrme7myp4zoBfhkeFGd7vckPN0vRegMqVOWnliO5vO89AIAKwdYfP4Hg==",
+      "type": "package",
+      "path": "microsoft.bcl.cryptography/11.0.0-rc.3.26522.148",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "Icon.png",
+        "PACKAGE.md",
+        "THIRD-PARTY-NOTICES.TXT",
+        "buildTransitive/net10.0/_._",
+        "buildTransitive/net461/Microsoft.Bcl.Cryptography.targets",
+        "buildTransitive/net462/_._",
+        "buildTransitive/netcoreapp2.0/Microsoft.Bcl.Cryptography.targets",
+        "lib/net10.0/Microsoft.Bcl.Cryptography.dll",
+        "lib/net10.0/Microsoft.Bcl.Cryptography.xml",
+        "lib/net11.0/Microsoft.Bcl.Cryptography.dll",
+        "lib/net11.0/Microsoft.Bcl.Cryptography.xml",
+        "lib/net462/Microsoft.Bcl.Cryptography.dll",
+        "lib/net462/Microsoft.Bcl.Cryptography.xml",
+        "lib/netstandard2.0/Microsoft.Bcl.Cryptography.dll",
+        "lib/netstandard2.0/Microsoft.Bcl.Cryptography.xml",
+        "lib/netstandard2.1/Microsoft.Bcl.Cryptography.dll",
+        "lib/netstandard2.1/Microsoft.Bcl.Cryptography.xml",
+        "microsoft.bcl.cryptography.11.0.0-rc.3.26522.148.nupkg.sha512",
+        "microsoft.bcl.cryptography.nuspec",
+        "useSharedDesignerContext.txt"
+      ]
+    },
+    "Microsoft.Data.SqlClient/8.0.0": {
+      "sha512": "vsUutdiXip2B7d5f6x+WeqNYjMqxDO8nLoJPMAwH8Wr1Yxqi84EtuM+zQP54Lj7ohqk2TKbKmHMjZ1zk9OPmPg==",
+      "type": "package",
+      "path": "microsoft.data.sqlclient/8.0.0",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "README.md",
+        "build/Microsoft.Data.SqlClient.targets",
+        "buildTransitive/Microsoft.Data.SqlClient.targets",
+        "dotnet.png",
+        "lib/net10.0/Microsoft.Data.SqlClient.dll",
+        "lib/net10.0/Microsoft.Data.SqlClient.xml",
+        "lib/net10.0/cs/Microsoft.Data.SqlClient.resources.dll",
+        "lib/net10.0/de/Microsoft.Data.SqlClient.resources.dll",
+        "lib/net10.0/es/Microsoft.Data.SqlClient.resources.dll",
+        "lib/net10.0/fr/Microsoft.Data.SqlClient.resources.dll",
+        "lib/net10.0/it/Microsoft.Data.SqlClient.resources.dll",
+        "lib/net10.0/ja/Microsoft.Data.SqlClient.resources.dll",
+        "lib/net10.0/ko/Microsoft.Data.SqlClient.resources.dll",
+        "lib/net10.0/pl/Microsoft.Data.SqlClient.resources.dll",
+        "lib/net10.0/pt-BR/Microsoft.Data.SqlClient.resources.dll",
+        "lib/net10.0/ru/Microsoft.Data.SqlClient.resources.dll",
+        "lib/net10.0/tr/Microsoft.Data.SqlClient.resources.dll",
+        "lib/net10.0/zh-Hans/Microsoft.Data.SqlClient.resources.dll",
+        "lib/net10.0/zh-Hant/Microsoft.Data.SqlClient.resources.dll",
+        "lib/net462/Microsoft.Data.SqlClient.dll",
+        "lib/net462/Microsoft.Data.SqlClient.xml",
+        "lib/net462/cs/Microsoft.Data.SqlClient.resources.dll",
+        "lib/net462/de/Microsoft.Data.SqlClient.resources.dll",
+        "lib/net462/es/Microsoft.Data.SqlClient.resources.dll",
+        "lib/net462/fr/Microsoft.Data.SqlClient.resources.dll",
+        "lib/net462/it/Microsoft.Data.SqlClient.resources.dll",
+        "lib/net462/ja/Microsoft.Data.SqlClient.resources.dll",
+        "lib/net462/ko/Microsoft.Data.SqlClient.resources.dll",
+        "lib/net462/pl/Microsoft.Data.SqlClient.resources.dll",
+        "lib/net462/pt-BR/Microsoft.Data.SqlClient.resources.dll",
+        "lib/net462/ru/Microsoft.Data.SqlClient.resources.dll",
+        "lib/net462/tr/Microsoft.Data.SqlClient.resources.dll",
+        "lib/net462/zh-Hans/Microsoft.Data.SqlClient.resources.dll",
+        "lib/net462/zh-Hant/Microsoft.Data.SqlClient.resources.dll",
+        "lib/netstandard2.0/Microsoft.Data.SqlClient.dll",
+        "lib/netstandard2.0/Microsoft.Data.SqlClient.xml",
+        "microsoft.data.sqlclient.8.0.0.nupkg.sha512",
+        "microsoft.data.sqlclient.nuspec",
+        "ref/net10.0/Microsoft.Data.SqlClient.dll",
+        "ref/net10.0/Microsoft.Data.SqlClient.xml",
+        "ref/net462/Microsoft.Data.SqlClient.dll",
+        "ref/net462/Microsoft.Data.SqlClient.xml",
+        "ref/netstandard2.0/Microsoft.Data.SqlClient.dll",
+        "ref/netstandard2.0/Microsoft.Data.SqlClient.xml"
+      ]
+    },
+    "Microsoft.Data.SqlClient.Extensions.Abstractions/8.0.0": {
+      "sha512": "c6E9UrGlGM//yaKIGxAozf+5vSvSCttxLKFk5ZagkAF0UyJTyInyBUwCpEgz4e2VGGLzsOBDY4bCUuHrVyUMoQ==",
+      "type": "package",
+      "path": "microsoft.data.sqlclient.extensions.abstractions/8.0.0",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "README.md",
+        "dotnet.png",
+        "lib/net10.0/Microsoft.Data.SqlClient.Extensions.Abstractions.dll",
+        "lib/net10.0/Microsoft.Data.SqlClient.Extensions.Abstractions.xml",
+        "lib/net10.0/cs/Microsoft.Data.SqlClient.Extensions.Abstractions.resources.dll",
+        "lib/net10.0/de/Microsoft.Data.SqlClient.Extensions.Abstractions.resources.dll",
+        "lib/net10.0/es/Microsoft.Data.SqlClient.Extensions.Abstractions.resources.dll",
+        "lib/net10.0/fr/Microsoft.Data.SqlClient.Extensions.Abstractions.resources.dll",
+        "lib/net10.0/it/Microsoft.Data.SqlClient.Extensions.Abstractions.resources.dll",
+        "lib/net10.0/ja/Microsoft.Data.SqlClient.Extensions.Abstractions.resources.dll",
+        "lib/net10.0/ko/Microsoft.Data.SqlClient.Extensions.Abstractions.resources.dll",
+        "lib/net10.0/pl/Microsoft.Data.SqlClient.Extensions.Abstractions.resources.dll",
+        "lib/net10.0/pt-BR/Microsoft.Data.SqlClient.Extensions.Abstractions.resources.dll",
+        "lib/net10.0/ru/Microsoft.Data.SqlClient.Extensions.Abstractions.resources.dll",
+        "lib/net10.0/tr/Microsoft.Data.SqlClient.Extensions.Abstractions.resources.dll",
+        "lib/net10.0/zh-Hans/Microsoft.Data.SqlClient.Extensions.Abstractions.resources.dll",
+        "lib/net10.0/zh-Hant/Microsoft.Data.SqlClient.Extensions.Abstractions.resources.dll",
+        "lib/net462/Microsoft.Data.SqlClient.Extensions.Abstractions.dll",
+        "lib/net462/Microsoft.Data.SqlClient.Extensions.Abstractions.xml",
+        "lib/net462/cs/Microsoft.Data.SqlClient.Extensions.Abstractions.resources.dll",
+        "lib/net462/de/Microsoft.Data.SqlClient.Extensions.Abstractions.resources.dll",
+        "lib/net462/es/Microsoft.Data.SqlClient.Extensions.Abstractions.resources.dll",
+        "lib/net462/fr/Microsoft.Data.SqlClient.Extensions.Abstractions.resources.dll",
+        "lib/net462/it/Microsoft.Data.SqlClient.Extensions.Abstractions.resources.dll",
+        "lib/net462/ja/Microsoft.Data.SqlClient.Extensions.Abstractions.resources.dll",
+        "lib/net462/ko/Microsoft.Data.SqlClient.Extensions.Abstractions.resources.dll",
+        "lib/net462/pl/Microsoft.Data.SqlClient.Extensions.Abstractions.resources.dll",
+        "lib/net462/pt-BR/Microsoft.Data.SqlClient.Extensions.Abstractions.resources.dll",
+        "lib/net462/ru/Microsoft.Data.SqlClient.Extensions.Abstractions.resources.dll",
+        "lib/net462/tr/Microsoft.Data.SqlClient.Extensions.Abstractions.resources.dll",
+        "lib/net462/zh-Hans/Microsoft.Data.SqlClient.Extensions.Abstractions.resources.dll",
+        "lib/net462/zh-Hant/Microsoft.Data.SqlClient.Extensions.Abstractions.resources.dll",
+        "lib/netstandard2.0/Microsoft.Data.SqlClient.Extensions.Abstractions.dll",
+        "lib/netstandard2.0/Microsoft.Data.SqlClient.Extensions.Abstractions.xml",
+        "lib/netstandard2.0/cs/Microsoft.Data.SqlClient.Extensions.Abstractions.resources.dll",
+        "lib/netstandard2.0/de/Microsoft.Data.SqlClient.Extensions.Abstractions.resources.dll",
+        "lib/netstandard2.0/es/Microsoft.Data.SqlClient.Extensions.Abstractions.resources.dll",
+        "lib/netstandard2.0/fr/Microsoft.Data.SqlClient.Extensions.Abstractions.resources.dll",
+        "lib/netstandard2.0/it/Microsoft.Data.SqlClient.Extensions.Abstractions.resources.dll",
+        "lib/netstandard2.0/ja/Microsoft.Data.SqlClient.Extensions.Abstractions.resources.dll",
+        "lib/netstandard2.0/ko/Microsoft.Data.SqlClient.Extensions.Abstractions.resources.dll",
+        "lib/netstandard2.0/pl/Microsoft.Data.SqlClient.Extensions.Abstractions.resources.dll",
+        "lib/netstandard2.0/pt-BR/Microsoft.Data.SqlClient.Extensions.Abstractions.resources.dll",
+        "lib/netstandard2.0/ru/Microsoft.Data.SqlClient.Extensions.Abstractions.resources.dll",
+        "lib/netstandard2.0/tr/Microsoft.Data.SqlClient.Extensions.Abstractions.resources.dll",
+        "lib/netstandard2.0/zh-Hans/Microsoft.Data.SqlClient.Extensions.Abstractions.resources.dll",
+        "lib/netstandard2.0/zh-Hant/Microsoft.Data.SqlClient.Extensions.Abstractions.resources.dll",
+        "microsoft.data.sqlclient.extensions.abstractions.8.0.0.nupkg.sha512",
+        "microsoft.data.sqlclient.extensions.abstractions.nuspec"
+      ]
+    },
+    "Microsoft.Data.SqlClient.Internal.Logging/8.0.0": {
+      "sha512": "zaInxU/AozYWza/uw9aIlWyCug38eqFIjA5nvSuYKgyslFFoqSmM1YbJ898YMypa8pWioPyr559LVuwYBIqLPg==",
+      "type": "package",
+      "path": "microsoft.data.sqlclient.internal.logging/8.0.0",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "README.md",
+        "dotnet.png",
+        "lib/netstandard2.0/Microsoft.Data.SqlClient.Internal.Logging.dll",
+        "lib/netstandard2.0/Microsoft.Data.SqlClient.Internal.Logging.xml",
+        "microsoft.data.sqlclient.internal.logging.8.0.0.nupkg.sha512",
+        "microsoft.data.sqlclient.internal.logging.nuspec"
+      ]
+    },
+    "Microsoft.Data.SqlClient.SNI.runtime/8.0.0": {
+      "sha512": "GIQahNAtlJB47El7zclYbCK0dIluwhvpK6qS+MDzF5m3Ed/i6WO/XEuKOa3C0beZgSB9XQdZd+99lM/N9m9Z/Q==",
+      "type": "package",
+      "path": "microsoft.data.sqlclient.sni.runtime/8.0.0",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "LICENSE.txt",
+        "dotnet.png",
+        "microsoft.data.sqlclient.sni.runtime.8.0.0.nupkg.sha512",
+        "microsoft.data.sqlclient.sni.runtime.nuspec",
+        "runtimes/win-arm64/native/Microsoft.Data.SqlClient.SNI.dll",
+        "runtimes/win-x64/native/Microsoft.Data.SqlClient.SNI.dll",
+        "runtimes/win-x86/native/Microsoft.Data.SqlClient.SNI.dll"
+      ]
+    },
+    "Microsoft.SqlServer.Server/1.0.0": {
+      "sha512": "N4KeF3cpcm1PUHym1RmakkzfkEv3GRMyofVv40uXsQhCQeglr2OHNcUk2WOG51AKpGO8ynGpo9M/kFXSzghwug==",
+      "type": "package",
+      "path": "microsoft.sqlserver.server/1.0.0",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "dotnet.png",
+        "lib/net46/Microsoft.SqlServer.Server.dll",
+        "lib/net46/Microsoft.SqlServer.Server.pdb",
+        "lib/net46/Microsoft.SqlServer.Server.xml",
+        "lib/netstandard2.0/Microsoft.SqlServer.Server.dll",
+        "lib/netstandard2.0/Microsoft.SqlServer.Server.pdb",
+        "lib/netstandard2.0/Microsoft.SqlServer.Server.xml",
+        "microsoft.sqlserver.server.1.0.0.nupkg.sha512",
+        "microsoft.sqlserver.server.nuspec"
+      ]
+    },
+    "System.Configuration.ConfigurationManager/10.0.15": {
+      "sha512": "AIJMj3a6xpgisz8lkBetOJB0gwVcX5EbKi282IkBnDISubkPnY3BIUxztARim3+mwTMF84+/z81cBAvXdy1l6A==",
+      "type": "package",
+      "path": "system.configuration.configurationmanager/10.0.15",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "Icon.png",
+        "PACKAGE.md",
+        "THIRD-PARTY-NOTICES.TXT",
+        "buildTransitive/net461/System.Configuration.ConfigurationManager.targets",
+        "buildTransitive/net462/_._",
+        "buildTransitive/net8.0/_._",
+        "buildTransitive/netcoreapp2.0/System.Configuration.ConfigurationManager.targets",
+        "lib/net10.0/System.Configuration.ConfigurationManager.dll",
+        "lib/net10.0/System.Configuration.ConfigurationManager.xml",
+        "lib/net462/System.Configuration.ConfigurationManager.dll",
+        "lib/net462/System.Configuration.ConfigurationManager.xml",
+        "lib/net8.0/System.Configuration.ConfigurationManager.dll",
+        "lib/net8.0/System.Configuration.ConfigurationManager.xml",
+        "lib/net9.0/System.Configuration.ConfigurationManager.dll",
+        "lib/net9.0/System.Configuration.ConfigurationManager.xml",
+        "lib/netstandard2.0/System.Configuration.ConfigurationManager.dll",
+        "lib/netstandard2.0/System.Configuration.ConfigurationManager.xml",
+        "system.configuration.configurationmanager.10.0.15.nupkg.sha512",
+        "system.configuration.configurationmanager.nuspec",
+        "useSharedDesignerContext.txt"
+      ]
+    },
+    "System.Security.Cryptography.Pkcs/10.0.15": {
+      "sha512": "4jEv/lXDuQkh60lPU3hlwASErXdv1ZMKmsxVuBfZWiVKT5Q2QGo58kTa6rN519+PU+m4Hsj1m3yT8fN+Xw0XZw==",
+      "type": "package",
+      "path": "system.security.cryptography.pkcs/10.0.15",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "Icon.png",
+        "THIRD-PARTY-NOTICES.TXT",
+        "buildTransitive/net461/System.Security.Cryptography.Pkcs.targets",
+        "buildTransitive/net462/_._",
+        "buildTransitive/net8.0/_._",
+        "buildTransitive/netcoreapp2.0/System.Security.Cryptography.Pkcs.targets",
+        "lib/net10.0/System.Security.Cryptography.Pkcs.dll",
+        "lib/net10.0/System.Security.Cryptography.Pkcs.xml",
+        "lib/net462/System.Security.Cryptography.Pkcs.dll",
+        "lib/net462/System.Security.Cryptography.Pkcs.xml",
+        "lib/net8.0/System.Security.Cryptography.Pkcs.dll",
+        "lib/net8.0/System.Security.Cryptography.Pkcs.xml",
+        "lib/net9.0/System.Security.Cryptography.Pkcs.dll",
+        "lib/net9.0/System.Security.Cryptography.Pkcs.xml",
+        "lib/netstandard2.0/System.Security.Cryptography.Pkcs.dll",
+        "lib/netstandard2.0/System.Security.Cryptography.Pkcs.xml",
+        "lib/netstandard2.1/System.Security.Cryptography.Pkcs.dll",
+        "lib/netstandard2.1/System.Security.Cryptography.Pkcs.xml",
+        "runtimes/win/lib/net10.0/System.Security.Cryptography.Pkcs.dll",
+        "runtimes/win/lib/net10.0/System.Security.Cryptography.Pkcs.xml",
+        "runtimes/win/lib/net8.0/System.Security.Cryptography.Pkcs.dll",
+        "runtimes/win/lib/net8.0/System.Security.Cryptography.Pkcs.xml",
+        "runtimes/win/lib/net9.0/System.Security.Cryptography.Pkcs.dll",
+        "runtimes/win/lib/net9.0/System.Security.Cryptography.Pkcs.xml",
+        "system.security.cryptography.pkcs.10.0.15.nupkg.sha512",
+        "system.security.cryptography.pkcs.nuspec",
+        "useSharedDesignerContext.txt"
+      ]
+    },
+    "System.Security.Cryptography.ProtectedData/10.0.15": {
+      "sha512": "AG49oTxB0R4YQJzeIIHRgqyaI3SOT8Q8vEfGUcju2WxOvsBkDJU4FKTQ8gYQAYCxmHOHqyJL0UDGcCf8nzRoiw==",
+      "type": "package",
+      "path": "system.security.cryptography.protecteddata/10.0.15",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "Icon.png",
+        "PACKAGE.md",
+        "THIRD-PARTY-NOTICES.TXT",
+        "buildTransitive/net461/System.Security.Cryptography.ProtectedData.targets",
+        "buildTransitive/net462/_._",
+        "buildTransitive/net8.0/_._",
+        "buildTransitive/netcoreapp2.0/System.Security.Cryptography.ProtectedData.targets",
+        "lib/MonoAndroid10/_._",
+        "lib/MonoTouch10/_._",
+        "lib/net10.0/System.Security.Cryptography.ProtectedData.dll",
+        "lib/net10.0/System.Security.Cryptography.ProtectedData.xml",
+        "lib/net462/System.Security.Cryptography.ProtectedData.dll",
+        "lib/net462/System.Security.Cryptography.ProtectedData.xml",
+        "lib/net8.0/System.Security.Cryptography.ProtectedData.dll",
+        "lib/net8.0/System.Security.Cryptography.ProtectedData.xml",
+        "lib/net9.0/System.Security.Cryptography.ProtectedData.dll",
+        "lib/net9.0/System.Security.Cryptography.ProtectedData.xml",
+        "lib/netstandard2.0/System.Security.Cryptography.ProtectedData.dll",
+        "lib/netstandard2.0/System.Security.Cryptography.ProtectedData.xml",
+        "lib/xamarinios10/_._",
+        "lib/xamarinmac20/_._",
+        "lib/xamarintvos10/_._",
+        "lib/xamarinwatchos10/_._",
+        "system.security.cryptography.protecteddata.10.0.15.nupkg.sha512",
+        "system.security.cryptography.protecteddata.nuspec",
+        "useSharedDesignerContext.txt"
+      ]
+    }
+  },
   "projectFileDependencyGroups": {
-    "net10.0": []
+    "net10.0": [
+      "Microsoft.Bcl.Cryptography >= 11.0.0-rc.3.26522.148",
+      "Microsoft.Data.SqlClient >= 8.0.0"
+    ]
   },
   "packageFolders": {
     "C:\\Users\\Daniel\\.nuget\\packages\\": {},
@@ -58,6 +592,16 @@
       "net10.0": {
         "framework": "net10.0",
         "targetAlias": "net10.0",
+        "dependencies": {
+          "Microsoft.Bcl.Cryptography": {
+            "target": "Package",
+            "version": "[11.0.0-rc.3.26522.148, )"
+          },
+          "Microsoft.Data.SqlClient": {
+            "target": "Package",
+            "version": "[8.0.0, )"
+          }
+        },
         "imports": [
           "net461",
           "net462",
