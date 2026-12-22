@@ -95,3 +95,4 @@ E:\College\Software Engineering\Lab\UniversityApp\obj\Debug\net10.0\refint\Unive
 E:\College\Software Engineering\Lab\UniversityApp\obj\Debug\net10.0\UniversityApp.pdb
 E:\College\Software Engineering\Lab\UniversityApp\obj\Debug\net10.0\UniversityApp.genruntimeconfig.cache
 E:\College\Software Engineering\Lab\UniversityApp\obj\Debug\net10.0\ref\UniversityApp.dll
+E:\College\Software Engineering\Lab\UniversityApp\obj\Debug\net10.0\UniversityApp.sourcelink.json
