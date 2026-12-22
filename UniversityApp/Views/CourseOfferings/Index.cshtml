@@ -20,28 +20,30 @@
             </tr>
         </thead>
 
-        <form method="get" asp-controller="CourseOfferings" asp-action="Index"
-            class="row g-2 mb-3">
+        <form method="get" class="mb-3">
+            <div class="row align-items-end">
+                <div class="col-md-5">
+                    <label for="semesterId" class="form-label">Semester</label>
+                    <select name="semesterId" id="semesterId" class="form-select">
+                        <option value="">All semesters</option>
 
-            <div class="col-auto">
-                <input type="text"
-                    name="semesterId"
-                    value="@ViewBag.SelectedSemester"
-                    class="form-control"
-                    placeholder="Semester ID (e.g. 0261)"
-                    maxlength="4" />
-            </div>
+                        @foreach (var semester in (IEnumerable<UniversityApp.Models.Semester>)ViewBag.Semesters)
+                        {
+                            <option value="@semester.SemesterId"
+                                    selected="@(ViewBag.SelectedSemester == semester.SemesterId)">
+                                @semester.SemesterId
+                                (@semester.StartDate.ToString("yyyy/MM/dd") -
+                                @semester.EndDate.ToString("yyyy/MM/dd"))
+                                @(semester.IsCurrent ? " - Current" : "")
+                            </option>
+                        }
+                    </select>
+                </div>
 
-            <div class="col-auto mt-2 mb-2">
-                <button type="submit" class="btn btn-primary">
-                    Filter
-                </button>
-
-                <a asp-controller="CourseOfferings"
-                asp-action="Index"
-                class="btn btn-secondary">
-                    Clear
-                </a>
+                <div class="col-md-4 mt-2">
+                    <button type="submit" class="btn btn-primary">Filter</button>
+                    <a asp-action="Index" class="btn btn-secondary">Clear</a>
+                </div>
             </div>
         </form>
         @if (ViewBag.ErrorMessage != null)

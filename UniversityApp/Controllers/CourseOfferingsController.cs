@@ -7,33 +7,30 @@ namespace UniversityApp.Controllers;
 
 public class CourseOfferingsController : Controller
 {
-    private readonly CourseOfferingRepository _repository;
+    private readonly UniversityRepository _repository;
 
-    public CourseOfferingsController(CourseOfferingRepository repository)
+    public CourseOfferingsController(UniversityRepository repository)
     {
         _repository = repository;
     }
 
     
     
-    public async Task<IActionResult> Index(string? semesterId)
+   public async Task<IActionResult> Index(string? semesterId)
     {
+        ViewBag.Semesters = await _repository.GetSemestersAsync();
+        ViewBag.SelectedSemester = semesterId;
+
         try
         {
             var offerings = await _repository.GetAllAsync(semesterId);
-
-            ViewBag.SelectedSemester = semesterId;
-
             return View(offerings);
         }
         catch (SqlException ex)
         {
-            ViewBag.SelectedSemester = semesterId;
             ViewBag.ErrorMessage = ex.Message;
-
             return View(new List<CourseOffering>());
         }
     }
-
 
 }

@@ -1,0 +1,212 @@
+ @model UniversityApp.Models.StudentEnrollmentsViewModel
+
+@{
+    ViewData["Title"] = "Student Enrollments";
+}
+
+<div class="container py-3">
+
+    <div class="mb-4">
+        <h2>Student Enrollments</h2>
+        <p class="text-muted">
+            View a student's enrolled courses and weekly schedule.
+        </p>
+    </div>
+
+    <!-- Search -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form asp-action="Index" method="get">
+                <div class="row g-3 align-items-end">
+
+                    <div class="col-md-4">
+                        <label for="studentId" class="form-label">
+                            Student ID
+                        </label>
+                        <input
+                            type="text"
+                            id="studentId"
+                            name="studentId"
+                            value="@Model.StudentId"
+                            class="form-control"
+                            maxlength="10"
+                            placeholder="Enter student ID"
+                            required />
+                    </div>
+
+                    <div class="col-md-4">
+                        <label for="semesterId" class="form-label">
+                            Semester
+                        </label>
+
+                        <select
+                            id="semesterId"
+                            name="semesterId"
+                            class="form-select"
+                            required>
+
+                            <option value="">Select a semester</option>
+
+                            @foreach (var semester in Model.Semesters)
+                            {
+                                <option
+                                    value="@semester.SemesterId"
+                                    selected="@(Model.SelectedSemesterId == semester.SemesterId ? "selected" : null)">
+
+                                    @semester.SemesterId
+                                    (@semester.StartDate.ToString("yyyy/MM/dd") -
+                                    @semester.EndDate.ToString("yyyy/MM/dd"))
+
+                                    @(semester.IsCurrent ? " - Current" : "")
+                                </option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="col-md-4">
+                        <button type="submit" class="btn btn-primary">
+                            Search
+                        </button>
+
+                        <a asp-action="Index" class="btn btn-outline-secondary">
+                            Clear
+                        </a>
+                    </div>
+
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Error message -->
+    @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+    {
+        <div class="alert alert-danger" role="alert">
+            @Model.ErrorMessage
+        </div>
+    }
+
+    <!-- Results -->
+    @if (!string.IsNullOrWhiteSpace(Model.StudentId)
+        && string.IsNullOrEmpty(Model.ErrorMessage))
+    {
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <div>
+                <h4 class="mb-1">Enrollment Results</h4>
+                <span class="text-muted">
+                    Student: @Model.StudentId |
+                    Semester: @Model.SelectedSemesterId
+                </span>
+            </div>
+
+            <span class="badge bg-primary fs-6">
+                @Model.Enrollments.Count schedule entries
+            </span>
+        </div>
+
+        @if (Model.Enrollments.Count == 0)
+        {
+            <div class="alert alert-info">
+                This student has no enrollments in the selected semester.
+            </div>
+        }
+        else
+        {
+            <div class="card">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Course</th>
+                                <th>Credits</th>
+                                <th>Instructor</th>
+                                <th>Day</th>
+                                <th>Time</th>
+                                <th>Classroom</th>
+                                <th>Exam Date</th>
+                                <th>Offering ID</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @foreach (var enrollment in Model.Enrollments)
+                            {
+                                <tr>
+                                    <td class="fw-semibold">
+                                        @enrollment.Course
+                                    </td>
+
+                                    <td>@enrollment.Credits</td>
+
+                                    <td>@enrollment.Instructor</td>
+
+                                    <td>
+                                        @if (!string.IsNullOrEmpty(enrollment.Day))
+                                        {
+                                            @enrollment.Day
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">Not scheduled</span>
+                                        }
+                                    </td>
+
+                                    <td>
+                                        @if (!string.IsNullOrEmpty(enrollment.StartingTime))
+                                        {
+                                            @enrollment.StartingTime
+                                            <span class="text-muted">-</span>
+                                            @enrollment.EndingTime
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">—</span>
+                                        }
+                                    </td>
+
+                                    <td>
+                                        @if (!string.IsNullOrEmpty(enrollment.Classroom))
+                                        {
+                                            <span>Room @enrollment.Classroom</span>
+                                            <small class="text-muted">
+                                                (Floor @enrollment.Floor)
+                                            </small>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">Not assigned</span>
+                                        }
+                                    </td>
+
+                                    <td>
+                                        @(enrollment.ExamDate?.ToString("yyyy/MM/dd") ?? "Not set")
+                                    </td>
+
+                                    <td>
+                                        <small class="text-muted">
+                                            @enrollment.OfferingId
+                                        </small>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <p class="text-muted small mt-2">
+                A course may appear more than once if it has multiple weekly
+                schedule entries.
+            </p>
+        }
+    }
+    else if (string.IsNullOrWhiteSpace(Model.StudentId)
+        && string.IsNullOrEmpty(Model.ErrorMessage))
+    {
+        <div class="text-center text-muted py-5">
+            <h5>Search for a student</h5>
+            <p>Enter a student ID and select a semester to view enrollments.</p>
+        </div>
+    }
+
+</div>
