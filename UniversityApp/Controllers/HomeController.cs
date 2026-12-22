@@ -37,24 +37,32 @@ public class HomeController : Controller
 
     public async Task<IActionResult> DatabaseTest()
     {
-        var connectionString = _configuration.GetConnectionString("UniversityDB");
-
-        if (string.IsNullOrEmpty(connectionString))
-            return Content("Connection string 'UniversityDB' was not found.");
+         var connectionString = _configuration.GetConnectionString("UniversityDB");
 
         try
         {
             await using var connection = new SqlConnection(connectionString);
             await connection.OpenAsync();
 
-            await using var command = new SqlCommand("SELECT DB_NAME()", connection);
-            var databaseName = await command.ExecuteScalarAsync();
+            await using var command = new SqlCommand(
+                "pr_CourseOfferings_Show", connection);
 
-            return Content($"Connected successfully! Database: {databaseName}");
+            command.CommandType = System.Data.CommandType.StoredProcedure;
+
+            await using var reader = await command.ExecuteReaderAsync();
+
+            int count = 0;
+
+            while (await reader.ReadAsync())
+            {
+                count++;
+            }
+
+            return Content($"Stored procedure executed successfully! Rows returned: {count}");
         }
         catch (Exception ex)
         {
-            return Content($"Connection failed: {ex.Message}");
+            return Content($"Error: {ex.Message}");
         }
     }
     
