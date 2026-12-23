@@ -14,6 +14,20 @@
     </div>
 
     <!-- Search -->
+    @if (Model.Window is { } window)
+    {
+        <div class="alert alert-info">
+            <strong>@window.DepartmentName · Enrollment @window.Status</strong><br />
+            Enrollment opens @window.StartUtc.ToString("yyyy-MM-dd HH:mm") UTC and closes
+            @window.EndUtc.ToString("yyyy-MM-dd HH:mm") UTC.<br />
+            Withdrawal deadline @window.WithdrawalUtc.ToString("yyyy-MM-dd HH:mm") UTC.
+        </div>
+    }
+    else if (!string.IsNullOrWhiteSpace(Model.StudentId) && string.IsNullOrEmpty(Model.ErrorMessage))
+    {
+        <div class="alert alert-warning">No enrollment window is configured for this student's department and semester.</div>
+    }
+
     <div class="card mb-4">
         <div class="card-body">
             <form asp-action="Index" method="get">
@@ -31,7 +45,7 @@
                             class="form-control"
                             maxlength="10"
                             placeholder="Enter student ID"
-                            required />
+                            />
                     </div>
 
                     <div class="col-md-4">
@@ -78,6 +92,15 @@
         </div>
     </div>
 
+    @if (TempData["EnrollmentSuccess"] is string success)
+    {
+        <div class="alert alert-success" role="status">@success</div>
+    }
+    @if (TempData["EnrollmentError"] is string error)
+    {
+        <div class="alert alert-danger" role="alert">@error</div>
+    }
+
     <!-- Error message -->
     @if (!string.IsNullOrEmpty(Model.ErrorMessage))
     {
@@ -85,6 +108,69 @@
             @Model.ErrorMessage
         </div>
     }
+
+    <div class="card mb-4">
+            <div class="card-body">
+                <h4>Enroll in a course</h4>
+                <p class="text-muted">
+                    Offerings for @(string.IsNullOrWhiteSpace(Model.SelectedSemesterId) ? "all semesters" : Model.SelectedSemesterId).
+                    Use the semester filter above to change the list.
+                </p>
+                @if (Model.Offerings.Count == 0)
+                {
+                    <p class="text-muted mb-0">No offerings are available for this semester.</p>
+                }
+                else
+                {
+                    <form asp-action="Enroll" method="post" class="row g-3 align-items-end">
+                        <input type="hidden" name="semesterId" value="@Model.SelectedSemesterId" />
+                        <div class="col-md-4">
+                            <label for="enrollStudentId" class="form-label">Student ID</label>
+                            <input id="enrollStudentId" name="studentId" value="@Model.StudentId"
+                                   class="form-control" maxlength="10" required />
+                        </div>
+                        <div class="col-md-5">
+                            <label for="offeringId" class="form-label">Course offering</label>
+                            <select id="offeringId" name="offeringId" class="form-select" required>
+                                <option value="">Select an offering</option>
+                                @foreach (var offering in Model.Offerings)
+                                {
+                                    <option value="@offering.OfferingId">
+                                        @offering.Semester · @offering.Course · @offering.Instructor (@offering.OfferingId)
+                                    </option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <button type="submit" class="btn btn-primary">Enroll student</button>
+                        </div>
+                    </form>
+                }
+            </div>
+        </div>
+
+    <div class="card mb-4">
+        <div class="card-body">
+            <h4>Withdraw from a course</h4>
+            <p class="text-muted">Search for a student above to withdraw from their schedule, or enter an offering ID below.</p>
+            <form asp-action="Withdraw" method="post" class="row g-3 align-items-end"
+                  onsubmit="return confirm('Withdraw this student? Any grade for this enrollment will also be deleted.');">
+                <input type="hidden" name="semesterId" value="@Model.SelectedSemesterId" />
+                <div class="col-md-4">
+                    <label for="withdrawStudentId" class="form-label">Student ID</label>
+                    <input id="withdrawStudentId" name="studentId" value="@Model.StudentId"
+                           class="form-control" maxlength="10" required />
+                </div>
+                <div class="col-md-5">
+                    <label for="withdrawOfferingId" class="form-label">Offering ID</label>
+                    <input id="withdrawOfferingId" name="offeringId" class="form-control" maxlength="11" required />
+                </div>
+                <div class="col-md-3">
+                    <button type="submit" class="btn btn-outline-danger">Withdraw student</button>
+                </div>
+            </form>
+        </div>
+    </div>
 
     <!-- Results -->
     @if (!string.IsNullOrWhiteSpace(Model.StudentId)
@@ -125,6 +211,7 @@
                                 <th>Classroom</th>
                                 <th>Exam Date</th>
                                 <th>Offering ID</th>
+                                <th>Action</th>
                             </tr>
                         </thead>
 
@@ -186,6 +273,15 @@
                                         <small class="text-muted">
                                             @enrollment.OfferingId
                                         </small>
+                                    </td>
+                                    <td>
+                                        <form asp-action="Withdraw" method="post"
+                                              onsubmit="return confirm('Withdraw this student? Any grade for this enrollment will also be deleted.');">
+                                            <input type="hidden" name="studentId" value="@Model.StudentId" />
+                                            <input type="hidden" name="semesterId" value="@Model.SelectedSemesterId" />
+                                            <input type="hidden" name="offeringId" value="@enrollment.OfferingId" />
+                                            <button type="submit" class="btn btn-sm btn-outline-danger">Withdraw</button>
+                                        </form>
                                     </td>
                                 </tr>
                             }

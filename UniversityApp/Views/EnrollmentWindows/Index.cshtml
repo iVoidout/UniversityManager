@@ -1,0 +1,86 @@
+@model UniversityApp.Models.EnrollmentWindowPage
+@{
+    ViewData["Title"] = "Enrollment windows";
+}
+<div class="section-page-head theme-departments">
+    <span class="section-icon"><svg class="ui-icon"><use href="#i-layers" /></svg></span>
+    <div><div class="overline">Department planning</div><h1>Enrollment windows</h1>
+        <p>Set one enrollment period and withdrawal deadline per department and semester.</p></div>
+</div>
+@if (TempData["WindowSuccess"] is string success)
+{
+    <div class="alert alert-success" role="status">@success</div>
+}
+@if (Model.ErrorMessage is not null)
+{
+    <div class="alert alert-danger" role="alert">@Model.ErrorMessage</div>
+}
+<div class="card mb-4">
+    <div class="card-body">
+        <h2 class="h4">Create or update a window</h2>
+        <p class="text-muted">All dates and times use UTC. Saving replaces the dates for the selected department and semester.</p>
+        <form asp-action="Index" method="post">
+            <div asp-validation-summary="All" class="text-danger"></div>
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label asp-for="DepartmentId" class="form-label"></label>
+                    <select asp-for="DepartmentId" class="form-select" required>
+                        <option value="">Select department</option>
+                        @foreach (var department in Model.Departments)
+                        {
+                            <option value="@department.Id">@department.Name</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="SemesterId" class="form-label"></label>
+                    <select asp-for="SemesterId" class="form-select" required>
+                        <option value="">Select semester</option>
+                        @foreach (var semester in Model.Semesters)
+                        {
+                            <option value="@semester.SemesterId">@semester.SemesterId</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="StartUtc" class="form-label"></label>
+                    <input asp-for="StartUtc" asp-format="{0:yyyy-MM-ddTHH:mm}" type="datetime-local" class="form-control" required />
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="EndUtc" class="form-label"></label>
+                    <input asp-for="EndUtc" asp-format="{0:yyyy-MM-ddTHH:mm}" type="datetime-local" class="form-control" required />
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="WithdrawalUtc" class="form-label"></label>
+                    <input asp-for="WithdrawalUtc" asp-format="{0:yyyy-MM-ddTHH:mm}" type="datetime-local" class="form-control" required />
+                </div>
+            </div>
+            <button class="btn btn-primary mt-4" type="submit">Save window</button>
+        </form>
+    </div>
+</div>
+<div class="section-heading"><h2>Configured windows</h2></div>
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead><tr><th>Department</th><th>Semester</th><th>Start (UTC)</th><th>End (UTC)</th><th>Withdrawal (UTC)</th><th>Status</th><th></th></tr></thead>
+            <tbody>
+                @foreach (var window in Model.Windows)
+                {
+                    <tr>
+                        <td>@window.DepartmentName</td><td>@window.SemesterId</td>
+                        <td>@window.StartUtc.ToString("yyyy-MM-dd HH:mm")</td>
+                        <td>@window.EndUtc.ToString("yyyy-MM-dd HH:mm")</td>
+                        <td>@window.WithdrawalUtc.ToString("yyyy-MM-dd HH:mm")</td>
+                        <td>@window.Status</td>
+                        <td><a asp-action="Index" asp-route-departmentId="@window.DepartmentId" asp-route-semesterId="@window.SemesterId">Edit</a></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    @if (Model.Windows.Count == 0)
+    {
+        <div class="card-body text-muted">No enrollment windows have been configured.</div>
+    }
+</div>

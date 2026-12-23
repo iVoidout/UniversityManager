@@ -7,6 +7,8 @@ public class StudentEnrollmentsViewModel
 
     public List<Semester> Semesters { get; set; } = new();
     public List<StudentEnrollment> Enrollments { get; set; } = new();
+    public List<CourseOffering> Offerings { get; set; } = new();
+    public EnrollmentWindow? Window { get; set; }
 
     public string? ErrorMessage { get; set; }
 }

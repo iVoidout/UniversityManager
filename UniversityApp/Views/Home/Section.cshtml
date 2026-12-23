@@ -1,0 +1,28 @@
+@model UniversityApp.Models.UniversitySection
+@{
+    ViewData["Title"] = Model.Title;
+}
+<div class="section-page-head theme-@Model.Slug">
+    <span class="section-icon"><svg class="ui-icon"><use href="#i-@Model.Icon" /></svg></span>
+    <div><div class="overline">University section</div><h1>@Model.Title</h1><p>@Model.Description</p></div>
+</div>
+<div class="section-heading"><div><div class="overline">Workspace tools</div><h2>@Model.Title tools</h2></div></div>
+<div class="section-grid">
+    @foreach (var tool in Model.Tools)
+    {
+        if (tool.Controller is not null)
+        {
+            <a class="section-card theme-@Model.Slug" asp-controller="@tool.Controller" asp-action="@tool.Action">
+                <div class="card-top"><span class="section-icon"><svg class="ui-icon"><use href="#i-book" /></svg></span><span class="card-arrow"><svg class="ui-icon"><use href="#i-arrow" /></svg></span></div>
+                <h3>@tool.Title</h3><p>@tool.Description</p><span class="card-link">Open tool →</span>
+            </a>
+        }
+        else
+        {
+            <div class="section-card planned-card">
+                <span class="planned-label">Planned</span>
+                <h3>@tool.Title</h3><p>@tool.Description</p>
+            </div>
+        }
+    }
+</div>

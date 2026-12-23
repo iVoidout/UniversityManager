@@ -1,8 +1,36 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+@{
+    ViewData["Title"] = "Overview";
 }
-
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
-</div>
+<section class="overview-hero">
+    <div class="hero-copy">
+        <div class="eyebrow"><span></span> University workspace</div>
+        <h1>Academic overview</h1>
+        <p>Explore university operations by areaItem. Manage student records, teaching and curriculum from one workspace.</p>
+    </div>
+    <div class="hero-art" aria-hidden="true">
+        <svg viewBox="0 0 200 150" fill="none">
+            <path d="M14 125h172M24 118h152M34 110h132M42 103V63m20 40V63m20 40V63m36 40V63m20 40V63m20 40V63M32 57h136L100 19 32 57Zm15-7 53-28 53 28M38 62h124M44 108h112"/>
+            <circle cx="100" cy="42" r="5"/>
+        </svg>
+    </div>
+</section>
+<section class="section-area">
+    <div class="section-heading">
+        <div><div class="overline">Explore workspace</div><h2>University sections</h2></div>
+        <span class="section-count">@UniversitySections.All.Length sections</span>
+    </div>
+    <div class="section-grid">
+        @foreach (var areaItem in UniversitySections.All)
+        {
+            <a class="section-card theme-@areaItem.Slug" asp-controller="Home" asp-action="Section" asp-route-id="@areaItem.Slug">
+                <div class="card-top">
+                    <span class="section-icon"><svg class="ui-icon"><use href="#i-@areaItem.Icon" /></svg></span>
+                    <span class="card-arrow"><svg class="ui-icon"><use href="#i-arrow" /></svg></span>
+                </div>
+                <h3>@areaItem.Title</h3>
+                <p>@areaItem.Description</p>
+                <span class="card-link">Open section <span aria-hidden="true">→</span></span>
+            </a>
+        }
+    </div>
+</section>

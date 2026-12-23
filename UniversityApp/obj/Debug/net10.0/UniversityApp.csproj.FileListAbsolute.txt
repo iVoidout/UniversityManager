@@ -18,10 +18,7 @@ E:\College\Software Engineering\Lab\UniversityApp\obj\Debug\net10.0\UniversityAp
 E:\College\Software Engineering\Lab\UniversityApp\obj\Debug\net10.0\rjimswa.dswa.cache.json
 E:\College\Software Engineering\Lab\UniversityApp\obj\Debug\net10.0\rjsmrazor.dswa.cache.json
 E:\College\Software Engineering\Lab\UniversityApp\obj\Debug\net10.0\rjsmcshtml.dswa.cache.json
-E:\College\Software Engineering\Lab\UniversityApp\obj\Debug\net10.0\scopedcss\Views\Shared\_Layout.cshtml.rz.scp.css
 E:\College\Software Engineering\Lab\UniversityApp\obj\Debug\net10.0\scopedcss\bundle\UniversityApp.styles.css
-E:\College\Software Engineering\Lab\UniversityApp\obj\Debug\net10.0\scopedcss\projectbundle\UniversityApp.bundle.scp.css
-E:\College\Software Engineering\Lab\UniversityApp\obj\Debug\net10.0\compressed\2dkpubmjfl-{0}-b9sayid5wm-b9sayid5wm.gz
 E:\College\Software Engineering\Lab\UniversityApp\obj\Debug\net10.0\compressed\nnqvaz0car-{0}-61n19gt1b8-61n19gt1b8.gz
 E:\College\Software Engineering\Lab\UniversityApp\obj\Debug\net10.0\compressed\g8x90a2v7l-{0}-xtxxf3hu2r-xtxxf3hu2r.gz
 E:\College\Software Engineering\Lab\UniversityApp\obj\Debug\net10.0\compressed\ee41ktopup-{0}-bqjiyaj88i-bqjiyaj88i.gz
@@ -83,8 +80,6 @@ E:\College\Software Engineering\Lab\UniversityApp\obj\Debug\net10.0\compressed\8
 E:\College\Software Engineering\Lab\UniversityApp\obj\Debug\net10.0\compressed\93uvg3nfdv-{0}-muycvpuwrr-muycvpuwrr.gz
 E:\College\Software Engineering\Lab\UniversityApp\obj\Debug\net10.0\compressed\q7fkwpq9n1-{0}-87fc7y1x7t-87fc7y1x7t.gz
 E:\College\Software Engineering\Lab\UniversityApp\obj\Debug\net10.0\compressed\30xgn1saq7-{0}-mlv21k5csn-mlv21k5csn.gz
-E:\College\Software Engineering\Lab\UniversityApp\obj\Debug\net10.0\compressed\aaz2k11dhb-{0}-fh8em2mufs-fh8em2mufs.gz
-E:\College\Software Engineering\Lab\UniversityApp\obj\Debug\net10.0\compressed\zq7sqnidza-{0}-fh8em2mufs-fh8em2mufs.gz
 E:\College\Software Engineering\Lab\UniversityApp\obj\Debug\net10.0\staticwebassets.build.json
 E:\College\Software Engineering\Lab\UniversityApp\obj\Debug\net10.0\staticwebassets.build.json.cache
 E:\College\Software Engineering\Lab\UniversityApp\obj\Debug\net10.0\staticwebassets.development.json
@@ -134,3 +129,4 @@ E:\College\Software Engineering\Lab\UniversityApp\bin\Debug\net10.0\runtimes\win
 E:\College\Software Engineering\Lab\UniversityApp\bin\Debug\net10.0\runtimes\win-x86\native\Microsoft.Data.SqlClient.SNI.dll
 E:\College\Software Engineering\Lab\UniversityApp\obj\Debug\net10.0\UniversityApp.csproj.AssemblyReference.cache
 E:\College\Software Engineering\Lab\UniversityApp\obj\Debug\net10.0\Universi.5F6F80E7.Up2Date
+E:\College\Software Engineering\Lab\UniversityApp\obj\Debug\net10.0\compressed\2dkpubmjfl-{0}-itn26l6euj-itn26l6euj.gz

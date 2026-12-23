@@ -24,6 +24,12 @@ public class HomeController : Controller
         return View();
     }
 
+    public IActionResult Section(string id)
+    {
+        var section = UniversitySections.All.FirstOrDefault(s => s.Slug == id);
+        return section is null ? NotFound() : View(section);
+    }
+
     public IActionResult Privacy()
     {
         return View();

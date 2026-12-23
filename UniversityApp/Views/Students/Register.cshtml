@@ -1,0 +1,89 @@
+@model UniversityApp.Models.StudentRegistrationViewModel
+@{
+    ViewData["Title"] = "Student Registration";
+}
+
+<div class="container py-3">
+    <h2>Student Registration</h2>
+    <p class="text-muted">Enter the student's details to create a university record.</p>
+
+    @if (TempData["RegistrationSuccess"] is string success)
+    {
+        <div class="alert alert-success" role="status">@success</div>
+    }
+    @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+    {
+        <div class="alert alert-danger" role="alert">@Model.ErrorMessage</div>
+    }
+
+    <div class="card">
+        <div class="card-body">
+            <form asp-controller="Students" asp-action="Register" method="post">
+                <div asp-validation-summary="All" class="text-danger"></div>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label asp-for="FirstName" class="form-label"></label>
+                        <input asp-for="FirstName" class="form-control" maxlength="100" />
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="LastName" class="form-label"></label>
+                        <input asp-for="LastName" class="form-control" maxlength="100" />
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="NationalId" class="form-label"></label>
+                        <input asp-for="NationalId" class="form-control" maxlength="10" />
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="Gender" class="form-label"></label>
+                        <select asp-for="Gender" class="form-select">
+                            <option value="">Not specified</option>
+                            <option value="1">Male</option>
+                            <option value="2">Female</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="BirthDate" class="form-label"></label>
+                        <input asp-for="BirthDate" type="date" class="form-control" />
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="Phone" class="form-label"></label>
+                        <input asp-for="Phone" type="tel" class="form-control" maxlength="15" />
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="DepartmentId" class="form-label"></label>
+                        <select asp-for="DepartmentId" class="form-select">
+                            <option value="">Select a department</option>
+                            @foreach (var department in Model.Departments)
+                            {
+                                <option value="@department.Id">@department.Name</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="EntrySemesterId" class="form-label"></label>
+                        <select asp-for="EntrySemesterId" class="form-select">
+                            <option value="">Select a semester</option>
+                            @foreach (var semester in Model.Semesters)
+                            {
+                                <option value="@semester.SemesterId">
+                                    @semester.SemesterId @(semester.IsCurrent ? " - Current" : "")
+                                </option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="StatusId" class="form-label"></label>
+                        <select asp-for="StatusId" class="form-select">
+                            <option value="">Select a status</option>
+                            @foreach (var status in Model.Statuses)
+                            {
+                                <option value="@status.Id">@status.Name</option>
+                            }
+                        </select>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary mt-4">Register student</button>
+            </form>
+        </div>
+    </div>
+</div>

@@ -5,7 +5,7 @@ using UniversityApp.Models;
 
 namespace UniversityApp.Data;
 
-public class UniversityRepository
+public partial class UniversityRepository
 {
     private readonly string _connectionString;
 
@@ -14,6 +14,55 @@ public class UniversityRepository
         _connectionString = configuration.GetConnectionString("UniversityDB")
             ?? throw new InvalidOperationException(
                 "UniversityDB connection string is missing.");
+    }
+
+    public async Task<List<RegistrationOption>> GetDepartmentsAsync()
+    {
+        return await GetRegistrationOptionsAsync(
+            "SELECT department_id, department_name FROM Departments ORDER BY department_name");
+    }
+
+    public async Task<List<RegistrationOption>> GetStudentStatusesAsync()
+    {
+        return await GetRegistrationOptionsAsync(
+            "SELECT status_id, status_title FROM Student_Status ORDER BY status_id");
+    }
+
+    private async Task<List<RegistrationOption>> GetRegistrationOptionsAsync(string query)
+    {
+        var options = new List<RegistrationOption>();
+        await using var connection = new SqlConnection(_connectionString);
+        await using var command = new SqlCommand(query, connection);
+        await connection.OpenAsync();
+        await using var reader = await command.ExecuteReaderAsync();
+        while (await reader.ReadAsync())
+        {
+            options.Add(new RegistrationOption
+            {
+                Id = reader.GetInt32(0),
+                Name = reader.GetString(1)
+            });
+        }
+        return options;
+    }
+
+    public async Task RegisterStudentAsync(StudentRegistrationViewModel student)
+    {
+        await using var connection = new SqlConnection(_connectionString);
+        await using var command = new SqlCommand("pr_Student_Register", connection);
+        command.CommandType = CommandType.StoredProcedure;
+        command.Parameters.Add("@first_name", SqlDbType.VarChar, 100).Value = student.FirstName.Trim();
+        command.Parameters.Add("@last_name", SqlDbType.VarChar, 100).Value = student.LastName.Trim();
+        command.Parameters.Add("@national_id", SqlDbType.Char, 10).Value = student.NationalId.Trim();
+        command.Parameters.Add("@gender", SqlDbType.TinyInt).Value = (object?)student.Gender ?? DBNull.Value;
+        command.Parameters.Add("@birth_date", SqlDbType.Date).Value = (object?)student.BirthDate ?? DBNull.Value;
+        command.Parameters.Add("@phone", SqlDbType.VarChar, 15).Value =
+            string.IsNullOrWhiteSpace(student.Phone) ? DBNull.Value : student.Phone.Trim();
+        command.Parameters.Add("@department_id", SqlDbType.Int).Value = student.DepartmentId!.Value;
+        command.Parameters.Add("@status_id", SqlDbType.Int).Value = student.StatusId!.Value;
+        command.Parameters.Add("@entry_semester_id", SqlDbType.Char, 4).Value = student.EntrySemesterId!;
+        await connection.OpenAsync();
+        await command.ExecuteNonQueryAsync();
     }
 
     // ==========================================
@@ -94,6 +143,23 @@ public class UniversityRepository
     // ==========================================
     // STUDENT ENROLLMENTS
     // ==========================================
+
+    public Task EnrollStudentAsync(string studentId, string offeringId) =>
+        ChangeEnrollmentAsync("pr_Enrollments_Add", studentId, offeringId);
+
+    public Task WithdrawStudentAsync(string studentId, string offeringId) =>
+        ChangeEnrollmentAsync("pr_Enrollments_Remove", studentId, offeringId);
+
+    private async Task ChangeEnrollmentAsync(string procedure, string studentId, string offeringId)
+    {
+        await using var connection = new SqlConnection(_connectionString);
+        await using var command = new SqlCommand(procedure, connection);
+        command.CommandType = CommandType.StoredProcedure;
+        command.Parameters.Add("@student_id", SqlDbType.Char, 10).Value = studentId;
+        command.Parameters.Add("@offering_id", SqlDbType.Char, 11).Value = offeringId;
+        await connection.OpenAsync();
+        await command.ExecuteNonQueryAsync();
+    }
 
     public async Task<List<StudentEnrollment>> GetStudentEnrollmentsAsync(
         string studentId,
