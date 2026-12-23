@@ -1,0 +1,53 @@
+@model UniversityApp.Models.StudentGradesPage
+@{
+    ViewData["Title"] = "Grades and progress";
+}
+<div class="section-page-head theme-students">
+    <span class="section-icon"><svg class="ui-icon"><use href="#i-students" /></svg></span>
+    <div><div class="overline">Student workspace</div><h1>Grades and progress</h1>
+        <p>Review course results and graduation credit progress.</p></div>
+</div>
+<div class="card mb-4"><div class="card-body">
+    <form asp-action="Index" method="get" class="row g-3 align-items-end">
+        <div class="col-md-7">
+            <label for="studentId" class="form-label">Student ID</label>
+            <input id="studentId" name="studentId" value="@Model.StudentId" maxlength="10" minlength="10" required class="form-control" />
+        </div>
+        <div class="col-md-5"><button type="submit" class="btn btn-primary">View results</button></div>
+    </form>
+</div></div>
+@if (Model.ErrorMessage is not null)
+{
+    <div class="alert alert-danger" role="alert">@Model.ErrorMessage</div>
+}
+@if (Model.Progress is { } progress)
+{
+    <div class="card mb-4"><div class="card-body">
+        <h2 class="h4">Graduation progress</h2>
+        <p class="mb-1">Earned credits: @progress.Earned</p>
+        <p class="mb-1">Required credits: @(progress.Required?.ToString() ?? "Not set")</p>
+        <p class="mb-1">Remaining credits: @(progress.Remaining?.ToString() ?? "Not set")</p>
+        <p class="text-muted mb-0">@progress.Status</p>
+    </div></div>
+    <div class="card"><div class="card-body">
+        <h2 class="h4">Course results</h2>
+        @if (Model.Grades.Count == 0)
+        {
+            <p class="text-muted mb-0">No course results found.</p>
+        }
+        else
+        {
+            <div class="table-responsive"><table class="table align-middle mb-0">
+                <thead><tr><th>Semester</th><th>Course</th><th>Type</th><th>Credits</th><th>Attempt</th><th>Grade</th><th>Result</th></tr></thead>
+                <tbody>
+                    @foreach (var grade in Model.Grades)
+                    {
+                        <tr><td>@grade.Semester</td><td>@grade.Course</td><td>@grade.CourseType</td>
+                            <td>@grade.Credits</td><td>@grade.Attempt</td>
+                            <td>@(grade.Grade?.ToString("0.00") ?? "—")</td><td>@grade.Result</td></tr>
+                    }
+                </tbody>
+            </table></div>
+        }
+    </div></div>
+}
