@@ -18,17 +18,20 @@ public class CourseOfferingsController : Controller
     
    public async Task<IActionResult> Index(string? semesterId)
     {
-        ViewBag.Semesters = await _repository.GetSemestersAsync();
+        ViewBag.Semesters = new List<Semester>();
         ViewBag.SelectedSemester = semesterId;
 
         try
         {
+            ViewBag.Semesters = await _repository.GetSemestersAsync();
             var offerings = await _repository.GetAllAsync(semesterId);
             return View(offerings);
         }
         catch (SqlException ex)
         {
-            ViewBag.ErrorMessage = ex.Message;
+            ViewBag.ErrorMessage = ex.Number == 50039
+                ? "The selected semester does not exist."
+                : "Course offerings could not be loaded. Check the database connection.";
             return View(new List<CourseOffering>());
         }
     }

@@ -26,6 +26,8 @@ public static class UniversitySections
         new("departments", "Departments", "Curriculum planning and course offerings.", "layers",
         [
             new("Course offerings", "Browse offerings by semester.", "CourseOfferings", "Index"),
+            new("Create course offering", "Assign a course, instructor and semester.", "OfferingPlanning", "Create"),
+            new("Course schedules", "Add weekly classes and classroom assignments.", "OfferingPlanning", "Schedule"),
             new("Enrollment windows", "Set enrollment dates and withdrawal deadlines for each department.", "EnrollmentWindows", "Index"),
             new("Curriculum management", "Manage courses assigned to departments.")
         ])

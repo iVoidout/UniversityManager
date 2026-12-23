@@ -54,12 +54,8 @@ public class StudentEnrollmentsController : Controller
                         await _repository.GetStudentEnrollmentsAsync(
                             model.StudentId,
                             model.SelectedSemesterId);
-                    model.Window = (await _repository.GetEnrollmentWindowsAsync(
-                        model.StudentId, model.SelectedSemesterId)).FirstOrDefault();
                 }
             }
-            model.Offerings = await _repository.GetAllAsync(
-                string.IsNullOrWhiteSpace(model.SelectedSemesterId) ? null : model.SelectedSemesterId);
         }
         catch (SqlException ex)
         {
@@ -70,6 +66,29 @@ public class StudentEnrollmentsController : Controller
                 50006 => "No current semester is set.",
                 _ => "A database error occurred while loading enrollments."
             };
+        }
+
+        if (model.ErrorMessage is null && !string.IsNullOrWhiteSpace(model.StudentId))
+        {
+            try
+            {
+                model.Window = (await _repository.GetEnrollmentWindowsAsync(
+                    model.StudentId, model.SelectedSemesterId)).FirstOrDefault();
+            }
+            catch (SqlException)
+            {
+                model.ErrorMessage = "Enrollment dates could not be loaded. Confirm the enrollment windows SQL script has been applied.";
+            }
+        }
+
+        try
+        {
+            model.Offerings = await _repository.GetAllAsync(
+                string.IsNullOrWhiteSpace(model.SelectedSemesterId) ? null : model.SelectedSemesterId);
+        }
+        catch (SqlException)
+        {
+            model.ErrorMessage ??= "Course offerings could not be loaded.";
         }
 
         return View(model);

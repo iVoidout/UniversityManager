@@ -1,0 +1,99 @@
+@model UniversityApp.Models.ScheduleForm
+@{
+    ViewData["Title"] = "Course schedules";
+}
+<div class="section-page-head theme-departments">
+    <span class="section-icon"><svg class="ui-icon"><use href="#i-book" /></svg></span>
+    <div><div class="overline">Academic planning</div><h1>Course schedules</h1>
+        <p>Assign weekly meeting times and classrooms to an offering.</p></div>
+</div>
+@if (TempData["PlanningSuccess"] is string success)
+{
+    <div class="alert alert-success">@success</div>
+}
+<div class="card mb-4"><div class="card-body">
+    <h2 class="h4">Select an offering</h2>
+    <form asp-action="Schedule" method="get" class="row g-3 align-items-end">
+        <div class="col-md-9">
+            <label for="selectOffering" class="form-label">Course offering</label>
+            <select id="selectOffering" name="offeringId" class="form-select" required>
+                <option value="">Select offering</option>
+                @foreach (var offering in Model.Offerings)
+                {
+                    <option value="@offering.OfferingId" selected="@(Model.OfferingId == offering.OfferingId ? "selected" : null)">
+                        @offering.Semester · @offering.Course · @offering.OfferingId
+                    </option>
+                }
+            </select>
+        </div>
+        <div class="col-md-3"><button class="btn btn-outline-secondary" type="submit">View schedule</button></div>
+    </form>
+</div></div>
+<div class="card mb-4"><div class="card-body">
+    <h2 class="h4">Add weekly meeting</h2>
+    <div asp-validation-summary="All" class="text-danger"></div>
+    <form asp-action="Schedule" method="post" class="row g-3">
+        <div class="col-md-12">
+            <label asp-for="OfferingId" class="form-label">Offering</label>
+            <select asp-for="OfferingId" class="form-select" required>
+                <option value="">Select offering</option>
+                @foreach (var offering in Model.Offerings)
+                {
+                    <option value="@offering.OfferingId">@offering.Semester · @offering.Course · @offering.OfferingId</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label asp-for="Day" class="form-label"></label>
+            <select asp-for="Day" class="form-select" required>
+                <option value="">Select day</option>
+                @{ string[] days = ["Saturday", "Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday"]; }
+                @for (var i = 0; i < days.Length; i++)
+                {
+                    <option value="@(i + 1)">@days[i]</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label asp-for="StartTime" class="form-label">Start time</label>
+            <input asp-for="StartTime" type="time" class="form-control" required />
+        </div>
+        <div class="col-md-3">
+            <label asp-for="EndTime" class="form-label">End time</label>
+            <input asp-for="EndTime" type="time" class="form-control" required />
+        </div>
+        <div class="col-md-3">
+            <label asp-for="RoomId" class="form-label">Classroom</label>
+            <select asp-for="RoomId" class="form-select" required>
+                <option value="">Select room</option>
+                @foreach (var room in Model.Rooms)
+                {
+                    <option value="@room.Id">@room.Name</option>
+                }
+            </select>
+        </div>
+        <div class="col-12"><button class="btn btn-primary" type="submit">Add meeting</button></div>
+    </form>
+</div></div>
+@if (!string.IsNullOrWhiteSpace(Model.OfferingId))
+{
+    <div class="card"><div class="card-body">
+        <h2 class="h4">Meetings for @Model.OfferingId</h2>
+        @if (Model.Entries.Count == 0)
+        {
+            <p class="text-muted mb-0">No meetings found.</p>
+        }
+        else
+        {
+            <div class="table-responsive"><table class="table mb-0">
+                <thead><tr><th>Day</th><th>Start</th><th>End</th><th>Room</th></tr></thead>
+                <tbody>
+                    @foreach (var entry in Model.Entries)
+                    {
+                        <tr><td>@entry.Day</td><td>@entry.Start.ToString(@"hh\:mm")</td><td>@entry.End.ToString(@"hh\:mm")</td><td>@entry.Room</td></tr>
+                    }
+                </tbody>
+            </table></div>
+        }
+    </div></div>
+}

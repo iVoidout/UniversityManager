@@ -40,9 +40,9 @@ public class EnrollmentWindowsController : Controller
                 TempData["WindowSuccess"] = "Enrollment window saved.";
                 return RedirectToAction(nameof(Index));
             }
-            catch (SqlException)
+            catch (SqlException ex)
             {
-                page.ErrorMessage = "The window could not be saved. Check the department, semester and database availability.";
+                page.ErrorMessage = $"The window could not be saved (SQL error {ex.Number}). Check the department, semester and database availability.";
             }
         }
         await LoadAsync(page);
@@ -57,9 +57,9 @@ public class EnrollmentWindowsController : Controller
             page.Semesters = await _repository.GetSemestersAsync();
             page.Windows = await _repository.GetEnrollmentWindowsAsync();
         }
-        catch (SqlException)
+        catch (SqlException ex)
         {
-            page.ErrorMessage ??= "Enrollment windows could not be loaded. Confirm the database migration has been applied.";
+            page.ErrorMessage ??= $"Enrollment windows could not be loaded (SQL error {ex.Number}). Confirm the database migration has been applied.";
         }
     }
 }

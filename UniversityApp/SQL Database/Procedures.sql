@@ -649,9 +649,9 @@ BEGIN
     BEGIN TRY
         BEGIN TRANSACTION;
 
-		IF @enrollment_id IS NULL AND @student_id IS NOT NULL AND @offering_id IS NOT NULL 
+		IF @enrollment_id IS NULL AND @student_id IS NOT NULL AND @offering_id IS NOT NULL
 			SELECT @enrollment_id = enrollment_id FROM Enrollments WHERE student_id = @student_id AND offering_id = @offering_id
-		ELSE 
+		ELSE IF @enrollment_id IS NULL OR @student_id IS NOT NULL OR @offering_id IS NOT NULL
 			THROW 50047, 'Enter enrollment id or student id and offering id', 1;
 
 		IF @enrollment_id IS NULL

@@ -34,7 +34,7 @@
                     var active = sectionSlug == areaItem.Slug
                         || (areaItem.Slug == "administration" && controller == "Students")
                         || (areaItem.Slug == "students" && controller == "StudentEnrollments")
-                        || (areaItem.Slug == "departments" && (controller == "CourseOfferings" || controller == "EnrollmentWindows"));
+                        || (areaItem.Slug == "departments" && (controller == "CourseOfferings" || controller == "EnrollmentWindows" || controller == "OfferingPlanning"));
                     <a class="side-link @(active ? "active" : "")" asp-controller="Home" asp-action="Section" asp-route-id="@areaItem.Slug">
                         <svg class="ui-icon"><use href="#i-@areaItem.Icon" /></svg> @areaItem.Title
                     </a>

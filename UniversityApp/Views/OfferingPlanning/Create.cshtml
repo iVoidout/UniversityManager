@@ -1,0 +1,60 @@
+@model UniversityApp.Models.OfferingForm
+@{
+    ViewData["Title"] = "Create course offering";
+}
+<div class="section-page-head theme-departments">
+    <span class="section-icon"><svg class="ui-icon"><use href="#i-layers" /></svg></span>
+    <div><div class="overline">Academic planning</div><h1>Create course offering</h1>
+        <p>Set up a course group for a semester.</p></div>
+</div>
+@if (TempData["PlanningSuccess"] is string success)
+{
+    <div class="alert alert-success">@success</div>
+}
+<div class="card"><div class="card-body">
+    <form asp-action="Create" method="post">
+        <div asp-validation-summary="All" class="text-danger"></div>
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label asp-for="CourseId" class="form-label">Course</label>
+                <select asp-for="CourseId" class="form-select" required>
+                    <option value="">Select course</option>
+                    @foreach (var course in Model.Courses)
+                    {
+                        <option value="@course.Id">@course.Name (@course.Id)</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="StaffId" class="form-label">Instructor</label>
+                <select asp-for="StaffId" class="form-select" required>
+                    <option value="">Select instructor</option>
+                    @foreach (var instructor in Model.Instructors)
+                    {
+                        <option value="@instructor.Id">@instructor.Name</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="SemesterId" class="form-label">Semester</label>
+                <select asp-for="SemesterId" class="form-select" required>
+                    <option value="">Select semester</option>
+                    @foreach (var semester in Model.Semesters)
+                    {
+                        <option value="@semester.SemesterId">@semester.SemesterId</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="Capacity" class="form-label"></label>
+                <input asp-for="Capacity" type="number" min="1" class="form-control" required />
+            </div>
+            <div class="col-md-4">
+                <label asp-for="ExamDate" class="form-label">Exam date (optional)</label>
+                <input asp-for="ExamDate" type="date" class="form-control" />
+            </div>
+        </div>
+        <button class="btn btn-primary mt-4" type="submit">Create offering</button>
+        <a asp-action="Schedule" class="btn btn-outline-secondary mt-4">Course schedules</a>
+    </form>
+</div></div>
