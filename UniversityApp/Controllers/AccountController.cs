@@ -8,11 +8,14 @@ namespace UniversityApp.Controllers;
 public class AccountController : Controller
 {
     private readonly SignInManager<ApplicationUser> _signInManager;
+    private readonly UserManager<ApplicationUser> _userManager;
 
     public AccountController(
-        SignInManager<ApplicationUser> signInManager)
+    SignInManager<ApplicationUser> signInManager,
+    UserManager<ApplicationUser> userManager)
     {
         _signInManager = signInManager;
+        _userManager = userManager;
     }
 
     [AllowAnonymous]
@@ -41,19 +44,31 @@ public class AccountController : Controller
 
         if (result.Succeeded)
         {
-            if (!string.IsNullOrEmpty(model.ReturnUrl) &&
-                Url.IsLocalUrl(model.ReturnUrl))
+            var user = await _userManager.FindByNameAsync(model.Username);
+
+            if (user is null)
             {
-                return Redirect(model.ReturnUrl);
+                await _signInManager.SignOutAsync();
+                return RedirectToAction(nameof(Login));
             }
 
-            return RedirectToAction("Index", "Home");
+            if (await _userManager.IsInRoleAsync(user, "Admin"))
+                return RedirectToAction("Index", "AdminPortal");
+
+            if (await _userManager.IsInRoleAsync(user, "Student"))
+                return RedirectToAction("Index", "StudentPortal");
+
+            if (await _userManager.IsInRoleAsync(user, "Instructor"))
+                return RedirectToAction("Index", "InstructorPortal");
+
+            await _signInManager.SignOutAsync();
+            return RedirectToAction(nameof(AccessDenied));
         }
 
         ModelState.AddModelError(string.Empty, "Invalid username or password.");
         return View(model);
     }
-
+    [Authorize]
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Logout()
