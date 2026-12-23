@@ -115,6 +115,7 @@ a.section-card:hover { border-color: var(--accent); box-shadow: 0 7px 20px #173a
 .planned-label { margin-bottom: 17px; }
 .workspace-content .container { max-width: none; padding-left: 0; padding-right: 0; }
 .workspace-content h2 { font-weight: 650; letter-spacing: -.8px; }
+.workspace-public {min-height: 100vh;width: 100%;}
 .card { border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 2px 5px #173a3a08; }
 .card-body { padding: 22px; }
 .btn { border-radius: 8px; font-weight: 600; }
