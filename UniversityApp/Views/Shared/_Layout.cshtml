@@ -3,6 +3,14 @@
     var action = ViewContext.RouteData.Values["action"]?.ToString();
     var sectionSlug = action == "Section" ? ViewContext.RouteData.Values["id"]?.ToString() : null;
 }
+@{
+    var dashboardController =
+        User.IsInRole("Admin") ? "AdminPortal" :
+        User.IsInRole("Student") ? "StudentPortal" :
+        User.IsInRole("Instructor") ? "InstructorPortal" :
+        null;
+}
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -30,28 +38,51 @@
                         aria-label="Toggle navigation">
                     <svg class="ui-icon"><use href="#i-menu" /></svg>
                 </button>
-
+                
                 <nav id="workspaceNav" class="workspace-nav collapse">
                     @if (User.IsInRole("Admin"))
                     {
                         <span class="nav-heading">Administration</span>
-                        <!-- Admin navigation links go here -->
+                        {
+                            <a class="side-link"
+                            asp-controller="@dashboardController"
+                            asp-action="Index">
+                                <svg class="ui-icon"><use href="#i-grid" /></svg>
+                                Dashboard
+                            </a>
+                        }
                     }
                     else if (User.IsInRole("Student"))
                     {
                         <span class="nav-heading">Student portal</span>
-                        <!-- Student navigation links go here -->
+                        <span class="nav-heading">Administration</span>
+                        {
+                            <a class="side-link"
+                            asp-controller="@dashboardController"
+                            asp-action="Index">
+                                <svg class="ui-icon"><use href="#i-grid" /></svg>
+                                Dashboard
+                            </a>
+                        }
                     }
                     else if (User.IsInRole("Instructor"))
                     {
                         <span class="nav-heading">Instructor portal</span>
-                        <!-- Instructor navigation links go here -->
+                        <span class="nav-heading">Administration</span>
+                        {
+                            <a class="side-link"
+                            asp-controller="@dashboardController"
+                            asp-action="Index">
+                                <svg class="ui-icon"><use href="#i-grid" /></svg>
+                                Dashboard
+                            </a>
+                        }
                     }
                 </nav>
 
                 <div class="sidebar-footer">
                     Academic management
-                    <form asp-controller="Account" asp-action="Logout" method="post" class="mt-3">
+                    <form asp-controller="Account" asp-action="Logout" method="post">
                         @Html.AntiForgeryToken()
                         <button type="submit" class="side-link w-100 border-0 text-start"
                                 style="background: transparent;">

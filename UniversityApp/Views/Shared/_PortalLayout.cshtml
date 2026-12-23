@@ -33,7 +33,16 @@
                     </a>
                 }
             </nav>
-            <div class="sidebar-footer">Academic workspace</div>
+            <div class="sidebar-footer">
+                    Academic management
+                    <form asp-controller="Account" asp-action="Logout" method="post">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="side-link w-100 border-0 text-start"
+                                style="background: transparent;">
+                            Logout
+                        </button>
+                    </form>
+                </div>
         </aside>
         <div class="workspace-main">
             <header class="workspace-header">

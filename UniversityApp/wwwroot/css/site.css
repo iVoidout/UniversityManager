@@ -133,9 +133,39 @@ a:focus-visible, button:focus-visible { outline: 3px solid #55ae99; outline-offs
   .mobile-menu { display: grid; place-items: center; background: #284654; color: white; border: 1px solid #49636e; border-radius: 8px; padding: 9px; }
   .workspace-nav.collapse { display: none; width: 100%; }
   .workspace-nav.collapse.show, .workspace-nav.collapsing { display: flex; flex-direction: column; width: 100%; }
-  .sidebar-footer { display: none; }
-  .workspace-header { height: 48px; }
-}
+  .sidebar-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    margin-top: 14px;
+    padding: 14px 0 4px;
+    border-top: 1px solid #36505d;
+    box-sizing: border-box;
+  }
+
+  .sidebar-footer form {
+      margin: 0 !important;
+  }
+
+  .sidebar-footer button {
+      width: auto !important;
+      margin: 0;
+  }
+
+    .logout-form {
+        margin: 0;
+    }
+
+    .logout-button {
+        width: auto;
+        padding: 8px 12px;
+        background: #284654;
+        border: 1px solid #49636e;
+        color: white;
+    }
+    .workspace-header { height: 48px; }
+  }
 @media (max-width: 570px) {
   .section-grid { grid-template-columns: 1fr; }
   .hero-art, .header-label { display: none; }
