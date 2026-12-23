@@ -9,7 +9,8 @@
       "UniversityApp/1.0.0": {
         "dependencies": {
           "Microsoft.Bcl.Cryptography": "11.0.0-rc.3.26522.148",
-          "Microsoft.Data.SqlClient": "8.0.0"
+          "Microsoft.Data.SqlClient": "8.0.0",
+          "Microsoft.EntityFrameworkCore.Tools": "11.0.1"
         },
         "runtime": {
           "UniversityApp.dll": {}
@@ -160,6 +161,14 @@
           }
         }
       },
+      "Microsoft.EntityFrameworkCore.Tools/11.0.1": {
+        "runtime": {
+          "lib/net10.0/EFCore.Tools.dll": {
+            "assemblyVersion": "11.0.1.0",
+            "fileVersion": "11.0.126.57004"
+          }
+        }
+      },
       "Microsoft.SqlServer.Server/1.0.0": {
         "runtime": {
           "lib/netstandard2.0/Microsoft.SqlServer.Server.dll": {
@@ -229,6 +238,13 @@
       "sha512": "sha512-GIQahNAtlJB47El7zclYbCK0dIluwhvpK6qS+MDzF5m3Ed/i6WO/XEuKOa3C0beZgSB9XQdZd+99lM/N9m9Z/Q==",
       "path": "microsoft.data.sqlclient.sni.runtime/8.0.0",
       "hashPath": "microsoft.data.sqlclient.sni.runtime.8.0.0.nupkg.sha512"
+    },
+    "Microsoft.EntityFrameworkCore.Tools/11.0.1": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-cCtWw43J0elwnAKvz/s5y0qRretXSV0Imxp+w1Lo0uaVKZc/Lg61ZUyha8N3xMU+aRToEPpgDKq0AmPSG9U8OA==",
+      "path": "microsoft.entityframeworkcore.tools/11.0.1",
+      "hashPath": "microsoft.entityframeworkcore.tools.11.0.1.nupkg.sha512"
     },
     "Microsoft.SqlServer.Server/1.0.0": {
       "type": "package",

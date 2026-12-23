@@ -130,3 +130,4 @@ E:\College\Software Engineering\Lab\UniversityApp\bin\Debug\net10.0\runtimes\win
 E:\College\Software Engineering\Lab\UniversityApp\obj\Debug\net10.0\UniversityApp.csproj.AssemblyReference.cache
 E:\College\Software Engineering\Lab\UniversityApp\obj\Debug\net10.0\Universi.5F6F80E7.Up2Date
 E:\College\Software Engineering\Lab\UniversityApp\obj\Debug\net10.0\compressed\2dkpubmjfl-{0}-itn26l6euj-itn26l6euj.gz
+E:\College\Software Engineering\Lab\UniversityApp\bin\Debug\net10.0\EFCore.Tools.dll
