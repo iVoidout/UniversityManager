@@ -1,6 +1,10 @@
 @model UniversityApp.Models.PortalPage
 <div class="card"><div class="card-body">
     <h2 class="h4">Personal information</h2>
+    @if (ViewData["InformationError"] is string error)
+    {
+        <div class="alert alert-danger">@error</div>
+    }
     @if (Model.Information is { } information)
     {
         <dl class="row mb-0">
