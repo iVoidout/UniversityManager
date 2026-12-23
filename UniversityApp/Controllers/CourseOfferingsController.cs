@@ -2,9 +2,10 @@ using Microsoft.AspNetCore.Mvc;
 using UniversityApp.Data;
 using Microsoft.Data.SqlClient;
 using UniversityApp.Models;
-
+using Microsoft.AspNetCore.Authorization;
 namespace UniversityApp.Controllers;
 
+[Authorize(Roles = "Admin")]
 public class CourseOfferingsController : Controller
 {
     private readonly UniversityRepository _repository;

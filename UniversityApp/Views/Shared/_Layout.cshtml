@@ -41,7 +41,27 @@
                     </a>
                 }
             </nav>
-            <div class="sidebar-footer">Academic management</div>
+            
+            <div class="sidebar-footer">
+            Academic management
+
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+                <form asp-controller="Account" asp-action="Logout" method="post" class="mt-3">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="side-link w-100 border-0 text-start"
+                            style="background: transparent;">
+                        Logout
+                    </button>
+                </form>
+            }
+            else
+            {
+                <a class="side-link mt-3" asp-controller="Account" asp-action="Login">
+                    Login
+                </a>
+            }
+        </div>
         </aside>
         <div class="workspace-main">
             <header class="workspace-header">
