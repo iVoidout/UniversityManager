@@ -1,0 +1,20 @@
+@model UniversityApp.Models.PortalPage
+<div class="card"><div class="card-body">
+    <h2 class="h4">Personal information</h2>
+    @if (Model.Information is { } information)
+    {
+        <dl class="row mb-0">
+            <dt class="col-sm-3">Name</dt><dd class="col-sm-9">@information.Name</dd>
+            <dt class="col-sm-3">Record ID</dt><dd class="col-sm-9">@information.Identifier</dd>
+            <dt class="col-sm-3">Department</dt><dd class="col-sm-9">@information.Department</dd>
+            @if (information.Status is not null)
+            {
+                <dt class="col-sm-3">Status</dt><dd class="col-sm-9">@information.Status</dd>
+            }
+        </dl>
+    }
+    else
+    {
+        <p class="text-muted mb-0">Personal information has not been connected.</p>
+    }
+</div></div>

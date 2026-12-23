@@ -1,0 +1,64 @@
+@model UniversityApp.Models.PortalPage
+<div class="section-page-head theme-instructors">
+    <span class="section-icon"><svg class="ui-icon"><use href="#i-book" /></svg></span>
+    <div><div class="overline">Instructor portal</div><h1>@Model.Title</h1><p>@Model.Description</p></div>
+</div>
+@if (Model.Page == "dashboard")
+{
+    <div class="section-grid mb-4">
+        @foreach (var item in Model.Navigation.Where(n => n.Page != "dashboard"))
+        {
+            <a class="section-card theme-instructors" asp-controller="InstructorPortal" asp-action="Index" asp-route-page="@item.Page">
+                <span class="section-icon mb-3"><svg class="ui-icon"><use href="#i-book" /></svg></span>
+                <h3>@item.Label</h3><span class="card-link">Open →</span>
+            </a>
+        }
+    </div>
+}
+@if (Model.Page == "information")
+{
+    <partial name="_PortalInformation" model="Model" />
+}
+else if (Model.Teaching is not { } teaching)
+{
+    <div class="card"><div class="card-body text-muted">Teaching data has not been connected.</div></div>
+}
+else if (Model.Page is "dashboard" or "courses")
+{
+    <div class="section-heading"><h2>Teaching assignments</h2></div>
+    <div class="section-grid">
+        @foreach (var offering in teaching.Offerings)
+        {
+            <div class="section-card theme-instructors">
+                <span class="overline">@offering.Semester</span><h3>@offering.Course</h3><p>@offering.Id</p>
+            </div>
+        }
+    </div>
+}
+else if (Model.Page == "schedule")
+{
+    <div class="card"><div class="card-body">
+        <h2 class="h4">Weekly meetings</h2>
+        <div class="table-responsive"><table class="table align-middle mb-0">
+            <thead><tr><th>Day</th><th>Course</th><th>Time</th><th>Room</th></tr></thead>
+            <tbody>
+                @foreach (var meeting in teaching.TeachingSchedule)
+                {
+                    <tr><td>@meeting.Meeting.Day</td><td>@meeting.Course</td>
+                        <td>@meeting.Meeting.Start.ToString(@"hh\:mm") – @meeting.Meeting.End.ToString(@"hh\:mm")</td>
+                        <td>@meeting.Meeting.Room</td></tr>
+                }
+            </tbody>
+        </table></div>
+    </div></div>
+}
+else
+{
+    <div class="card"><div class="card-body">
+        <h2 class="h4">Class rosters and grades</h2>
+        @foreach (var student in teaching.Roster)
+        {
+            <p>@student.Name · @(student.Grade?.ToString("0.00") ?? "Not graded")</p>
+        }
+    </div></div>
+}

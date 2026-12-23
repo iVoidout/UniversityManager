@@ -1,0 +1,47 @@
+@model UniversityApp.Models.PortalPage
+@{
+    var portalController = Model.Portal + "Portal";
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@Model.Title · @Model.Portal Portal</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <partial name="_UniversityIcons" />
+    <div class="workspace">
+        <aside class="workspace-sidebar">
+            <a class="workspace-brand" asp-controller="@portalController" asp-action="Index">
+                <span class="brand-mark"><svg class="ui-icon"><use href="#i-campus" /></svg></span>
+                <span><strong>University</strong><small>@Model.Portal Portal</small></span>
+            </a>
+            <button class="mobile-menu" type="button" data-bs-toggle="collapse" data-bs-target="#portalNav" aria-controls="portalNav" aria-expanded="false" aria-label="Toggle navigation">
+                <svg class="ui-icon"><use href="#i-menu" /></svg>
+            </button>
+            <nav id="portalNav" class="workspace-nav collapse">
+                <span class="nav-heading">@Model.Portal Portal</span>
+                @foreach (var item in Model.Navigation)
+                {
+                    <a class="side-link @(Model.Page == item.Page ? "active" : "")"
+                       asp-controller="@portalController" asp-action="Index" asp-route-page="@item.Page">
+                        <svg class="ui-icon"><use href="@(item.Page == "dashboard" ? "#i-grid" : "#i-book")" /></svg>
+                        @item.Label
+                    </a>
+                }
+            </nav>
+            <div class="sidebar-footer">Academic workspace</div>
+        </aside>
+        <div class="workspace-main">
+            <header class="workspace-header">
+                <div class="breadcrumb-line"><span>@Model.Portal Portal</span><span>/</span><span>@Model.Title</span></div>
+            </header>
+            <main class="workspace-content">@RenderBody()</main>
+        </div>
+    </div>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

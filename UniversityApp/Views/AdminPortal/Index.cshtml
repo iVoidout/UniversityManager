@@ -1,0 +1,27 @@
+@model UniversityApp.Models.PortalPage
+@{
+    Layout = "_PortalLayout";
+}
+<section class="overview-hero">
+    <div class="hero-copy"><div class="eyebrow"><span></span> Administration</div>
+        <h1>Management dashboard</h1><p>Manage university records, offerings and academic operations.</p></div>
+</section>
+<div class="section-area">
+    <div class="section-heading"><h2>Academic management</h2></div>
+    <div class="section-grid">
+        @foreach (var tool in Model.Tools)
+        {
+            if (tool.Controller is not null)
+            {
+                <a class="section-card theme-administration" asp-controller="@tool.Controller" asp-action="@tool.Action">
+                    <h3>@tool.Title</h3><p>@tool.Description</p><span class="card-link">Open tool →</span>
+                </a>
+            }
+            else
+            {
+                <div class="section-card planned-card"><span class="planned-label">Planned</span>
+                    <h3>@tool.Title</h3><p>@tool.Description</p></div>
+            }
+        }
+    </div>
+</div>

@@ -16,20 +16,23 @@
 </section>
 <section class="section-area">
     <div class="section-heading">
-        <div><div class="overline">Explore workspace</div><h2>University sections</h2></div>
-        <span class="section-count">@UniversitySections.All.Length sections</span>
+        <div><div class="overline">Explore workspace</div><h2>University portals</h2></div>
     </div>
     <div class="section-grid">
-        @foreach (var areaItem in UniversitySections.All)
+        @foreach (var portal in new[] {
+            (Title: "Student", Controller: "StudentPortal", Icon: "students", Description: "Academic records, enrollments and course offerings."),
+            (Title: "Instructor", Controller: "InstructorPortal", Icon: "book", Description: "Teaching assignments, schedules, rosters and grades."),
+            (Title: "Administration", Controller: "AdminPortal", Icon: "building", Description: "University records and academic management.")
+        })
         {
-            <a class="section-card theme-@areaItem.Slug" asp-controller="Home" asp-action="Section" asp-route-id="@areaItem.Slug">
+            <a class="section-card" asp-controller="@portal.Controller" asp-action="Index">
                 <div class="card-top">
-                    <span class="section-icon"><svg class="ui-icon"><use href="#i-@areaItem.Icon" /></svg></span>
+                    <span class="section-icon"><svg class="ui-icon"><use href="#i-@portal.Icon" /></svg></span>
                     <span class="card-arrow"><svg class="ui-icon"><use href="#i-arrow" /></svg></span>
                 </div>
-                <h3>@areaItem.Title</h3>
-                <p>@areaItem.Description</p>
-                <span class="card-link">Open section <span aria-hidden="true">→</span></span>
+                <h3>@portal.Title</h3>
+                <p>@portal.Description</p>
+                <span class="card-link">Open portal <span aria-hidden="true">→</span></span>
             </a>
         }
     </div>

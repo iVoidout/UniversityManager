@@ -1,0 +1,76 @@
+@model UniversityApp.Models.PortalPage
+<div class="section-page-head theme-students">
+    <span class="section-icon"><svg class="ui-icon"><use href="#i-students" /></svg></span>
+    <div><div class="overline">Student portal</div><h1>@Model.Title</h1><p>@Model.Description</p></div>
+</div>
+@if (Model.Page == "dashboard")
+{
+    <div class="section-grid mb-4">
+        @foreach (var item in Model.Navigation.Where(n => n.Page != "dashboard"))
+        {
+            <a class="section-card theme-students" asp-controller="StudentPortal" asp-action="Index" asp-route-page="@item.Page">
+                <span class="section-icon mb-3"><svg class="ui-icon"><use href="#i-book" /></svg></span>
+                <h3>@item.Label</h3><span class="card-link">Open →</span>
+            </a>
+        }
+    </div>
+    <partial name="_StudentResults" model="Model" />
+}
+else if (Model.Page == "information")
+{
+    <partial name="_PortalInformation" model="Model" />
+}
+else if (Model.Page == "enrollments")
+{
+    <div class="card"><div class="card-body">
+        <h2 class="h4">Course schedule</h2>
+        @if (Model.StudentEnrollments is not { } enrollments)
+        {
+            <p class="text-muted mb-0">Personal enrollment data has not been connected.</p>
+        }
+        else
+        {
+            <div class="table-responsive"><table class="table align-middle mb-0">
+                <thead><tr><th>Course</th><th>Instructor</th><th>Day</th><th>Time</th><th>Room</th></tr></thead>
+                <tbody>
+                    @foreach (var entry in enrollments.Enrollments)
+                    {
+                        <tr><td>@entry.Course</td><td>@entry.Instructor</td><td>@entry.Day</td>
+                            <td>@entry.StartingTime – @entry.EndingTime</td><td>@entry.Classroom</td></tr>
+                    }
+                </tbody>
+            </table></div>
+        }
+    </div></div>
+}
+else if (Model.Page == "enrollment")
+{
+    <div class="card"><div class="card-body">
+        <h2 class="h4">Course offerings</h2>
+        @if (ViewData["CatalogError"] is string error)
+        {
+            <p class="text-danger">@error</p>
+        }
+        else if (Model.Catalog.Count == 0)
+        {
+            <p class="text-muted mb-0">No offerings found.</p>
+        }
+        else
+        {
+            <div class="table-responsive"><table class="table align-middle mb-0">
+                <thead><tr><th>Semester</th><th>Course</th><th>Instructor</th><th>Credits</th></tr></thead>
+                <tbody>
+                    @foreach (var offering in Model.Catalog)
+                    {
+                        <tr><td>@offering.Semester</td><td>@offering.Course</td><td>@offering.Instructor</td><td>@offering.Credits</td></tr>
+                    }
+                </tbody>
+            </table></div>
+        }
+        <p class="text-muted mt-3 mb-0">Enrollment actions require the personal enrollment workflow to be connected.</p>
+    </div></div>
+}
+else
+{
+    <partial name="_StudentResults" model="Model" />
+}
