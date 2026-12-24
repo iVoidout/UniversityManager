@@ -215,3 +215,38 @@ a:focus-visible, button:focus-visible { outline: 3px solid #55ae99; outline-offs
 .student-accounts-card .account-action-warning:hover { background: #fce7b4; }
 .student-accounts-card .account-action-danger { color: #a02e38; background: #fff1f1; border-color: #e6bdc0; }
 .student-accounts-card .account-action-danger:hover { background: #fbdcde; }
+
+.sidebar-account-footer { padding: 16px 0 0; }
+.workspace-sidebar .workspace-brand, .sidebar-account-footer { flex-shrink: 0; }
+.sidebar-account-footer form { margin: 0; }
+.sidebar-logout {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 11px 13px;
+  border: 1px solid #49636e;
+  border-radius: 9px;
+  background: #244552;
+  color: #e9f1f1;
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+.sidebar-logout:hover, .sidebar-logout:focus-visible {
+  background: #315761;
+  color: #fff;
+  border-color: #91d7bd;
+}
+@media (max-width: 850px) {
+  .sidebar-account-footer {
+    display: block;
+    width: 100%;
+    margin-top: 12px;
+    padding: 12px 0 0;
+  }
+}
+@media (min-width: 851px) {
+  .workspace-sidebar .workspace-nav { min-height: 0; overflow-y: auto; }
+}

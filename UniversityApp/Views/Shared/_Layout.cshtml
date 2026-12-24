@@ -94,12 +94,11 @@
                     }
                 </nav>
 
-                <div class="sidebar-footer">
-                    Academic management
+                <div class="sidebar-footer sidebar-account-footer">
                     <form asp-controller="Account" asp-action="Logout" method="post">
                         @Html.AntiForgeryToken()
-                        <button type="submit" class="side-link w-100 border-0 text-start"
-                                style="background: transparent;">
+                        <button type="submit" class="sidebar-logout">
+                            <svg class="ui-icon" aria-hidden="true"><use href="#i-logout" /></svg>
                             Logout
                         </button>
                     </form>
