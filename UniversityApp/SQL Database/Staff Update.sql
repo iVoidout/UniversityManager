@@ -11,6 +11,7 @@ CREATE OR ALTER PROCEDURE dbo.pr_Staff_Update
     @hiring_date DATE,
     @department_id INT,
     @role_id INT,
+    @is_instructor BIT,
     @degree VARCHAR(100) = NULL,
     @specialization VARCHAR(100) = NULL
 AS
@@ -36,10 +37,12 @@ BEGIN
         IF @role_id IS NULL OR @role_id NOT IN (1, 2, 3)
            OR NOT EXISTS (SELECT 1 FROM Staff_Roles WHERE role_id = @role_id)
             THROW 50066, 'Invalid staff role.', 1;
+        IF @is_instructor IS NULL OR (@role_id = 1 AND @is_instructor = 0)
+            THROW 50070, 'The Instructor academic role requires instructor status.', 1;
         IF @role_id = 2 AND @head_id IS NOT NULL AND @head_id <> @staff_id
             THROW 50067, 'Department already has a head.', 1;
-        IF @role_id <> 1 AND EXISTS (SELECT 1 FROM Course_Offerings WHERE staff_id = @staff_id)
-            THROW 50069, 'Instructor has course offerings and cannot change role.', 1;
+        IF @is_instructor = 0 AND EXISTS (SELECT 1 FROM Course_Offerings WHERE staff_id = @staff_id)
+            THROW 50069, 'Instructor has course offerings and cannot be removed.', 1;
 
         UPDATE Departments SET department_head_id = NULL
         WHERE department_head_id = @staff_id AND (@role_id <> 2 OR department_id <> @department_id);
@@ -47,7 +50,7 @@ BEGIN
             gender = @gender, birth_date = @birth_date, phone = @phone, hiring_date = @hiring_date,
             department_id = @department_id, role_id = @role_id
         WHERE staff_id = @staff_id;
-        IF @role_id = 1
+        IF @is_instructor = 1
         BEGIN
             UPDATE Instructors SET degree = NULLIF(LTRIM(RTRIM(@degree)), ''),
                 specialization = NULLIF(LTRIM(RTRIM(@specialization)), '') WHERE staff_id = @staff_id;

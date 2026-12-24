@@ -60,7 +60,8 @@ public class StaffController : Controller
                     50004 => "Department does not exist.",
                     50066 => "Select an existing staff role.",
                     50067 => "The selected department already has a head.",
-                    50069 => "This instructor has course offerings and cannot change role.",
+                    50069 => "This instructor has course offerings and cannot be removed from instructors.",
+                    50070 => "The Instructor academic role requires instructor status.",
                     _ => "The staff record could not be saved."
                 };
             }

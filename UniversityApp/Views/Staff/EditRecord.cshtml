@@ -62,14 +62,21 @@
                 <label asp-for="HiringDate" class="form-label">Hiring date</label>
                 <input asp-for="HiringDate" type="date" class="form-control" />
             </div>
-            <div id="staffInstructorFields" class="row g-3 mx-0 @(Model.RoleId == 1 ? "" : "d-none")">
+            <div class="col-12">
+                <div class="form-check">
+                    <input asp-for="IsInstructor" class="form-check-input" />
+                    <label for="IsInstructor" class="form-check-label">Also an instructor</label>
+                </div>
+                <div class="form-text">The Instructor academic role requires instructor status.</div>
+            </div>
+            <div id="staffInstructorFields" class="row g-3 mx-0 @(Model.IsInstructor ? "" : "d-none")">
                 <div class="col-md-4">
                     <label asp-for="Degree" class="form-label"></label>
-                    <input asp-for="Degree" class="form-control" maxlength="100" />
+                    <input asp-for="Degree" class="form-control" maxlength="100" disabled="@(!Model.IsInstructor)" />
                 </div>
                 <div class="col-md-4">
                     <label asp-for="Specialization" class="form-label"></label>
-                    <input asp-for="Specialization" class="form-control" maxlength="100" />
+                    <input asp-for="Specialization" class="form-control" maxlength="100" disabled="@(!Model.IsInstructor)" />
                 </div>
             </div>
         </div>
@@ -82,14 +89,14 @@
 @section Scripts {
     <script>
         (() => {
-            const role = document.getElementById("RoleId");
+            const checkbox = document.getElementById("IsInstructor");
             const fields = document.getElementById("staffInstructorFields");
             function updateFields() {
-                const instructor = role.value === "1";
+                const instructor = checkbox.checked;
                 fields.classList.toggle("d-none", !instructor);
                 fields.querySelectorAll("input").forEach(input => input.disabled = !instructor);
             }
-            role.addEventListener("change", updateFields);
+            checkbox.addEventListener("change", updateFields);
             updateFields();
         })();
     </script>

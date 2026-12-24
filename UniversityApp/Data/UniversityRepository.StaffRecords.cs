@@ -37,7 +37,7 @@ public partial class UniversityRepository
         await using var connection = new SqlConnection(_connectionString);
         await using var command = new SqlCommand("""
             SELECT s.staff_id, s.national_id, s.first_name, s.last_name, s.gender, s.birth_date,
-                   s.phone, s.hiring_date, s.role_id, d.department_name, r.role_title, i.degree, i.specialization, s.department_id
+                   s.phone, s.hiring_date, s.role_id, d.department_name, r.role_title, i.degree, i.specialization, s.department_id, i.staff_id
             FROM Staff s INNER JOIN Departments d ON d.department_id = s.department_id
             INNER JOIN Staff_Roles r ON r.role_id = s.role_id
             LEFT JOIN Instructors i ON i.staff_id = s.staff_id WHERE s.staff_id = @id
@@ -57,7 +57,7 @@ public partial class UniversityRepository
             Department = reader.GetString(9), Role = reader.GetString(10),
             Degree = reader.IsDBNull(11) ? null : reader.GetString(11),
             Specialization = reader.IsDBNull(12) ? null : reader.GetString(12),
-            DepartmentId = reader.GetInt32(13)
+            DepartmentId = reader.GetInt32(13), IsInstructor = !reader.IsDBNull(14)
         };
     }
 
@@ -75,6 +75,7 @@ public partial class UniversityRepository
         command.Parameters.Add("@hiring_date", SqlDbType.Date).Value = form.HiringDate!.Value;
         command.Parameters.Add("@department_id", SqlDbType.Int).Value = form.DepartmentId!.Value;
         command.Parameters.Add("@role_id", SqlDbType.Int).Value = form.RoleId;
+        command.Parameters.Add("@is_instructor", SqlDbType.Bit).Value = form.IsInstructor;
         command.Parameters.Add("@degree", SqlDbType.VarChar, 100).Value = (object?)form.Degree?.Trim() ?? DBNull.Value;
         command.Parameters.Add("@specialization", SqlDbType.VarChar, 100).Value = (object?)form.Specialization?.Trim() ?? DBNull.Value;
         await connection.OpenAsync();

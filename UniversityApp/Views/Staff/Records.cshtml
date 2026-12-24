@@ -12,6 +12,10 @@
 {
     <div class="alert alert-success" role="status">@success</div>
 }
+@if (TempData["StaffRecordWarning"] is string warning)
+{
+    <div class="alert alert-warning" role="alert">@warning</div>
+}
 <div class="card mb-4"><div class="card-body">
     <form asp-action="Records" method="get" class="row g-2 align-items-end">
         <div class="col-md-7">

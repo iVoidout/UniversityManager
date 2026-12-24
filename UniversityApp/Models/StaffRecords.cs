@@ -19,6 +19,7 @@ public class StaffEditForm
     public string? Department { get; set; }
     public string? Role { get; set; }
     [Range(1, 3)] public int RoleId { get; set; }
+    public bool IsInstructor { get; set; }
     [Required] public int? DepartmentId { get; set; }
     public List<RegistrationOption> Departments { get; set; } = new();
     public List<RegistrationOption> Roles { get; set; } = new();
