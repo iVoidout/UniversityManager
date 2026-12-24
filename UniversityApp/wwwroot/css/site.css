@@ -176,3 +176,42 @@ a:focus-visible, button:focus-visible { outline: 3px solid #55ae99; outline-offs
 @media (prefers-reduced-motion: reduce) {
   a.section-card { transition: none; }
 }
+
+.student-accounts-card { margin-top: 18px; overflow: hidden; }
+.student-accounts-card .table th {
+  background: #edf3f1;
+  color: #344b56;
+  padding: 13px 16px;
+  white-space: nowrap;
+}
+.student-accounts-card .table td { padding: 12px 16px; vertical-align: middle; }
+.student-accounts-card .table tr:last-child td { border-bottom: 0; }
+.student-accounts-card .account-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 142px;
+}
+.student-accounts-card .account-actions form { margin: 0; }
+.student-accounts-card .account-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 34px;
+  padding: 6px 12px;
+  border: 1px solid;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+.student-accounts-card .account-action-primary { color: #fff; background: var(--teal); border-color: var(--teal); }
+.student-accounts-card .account-action-primary:hover { background: #105550; border-color: #105550; }
+.student-accounts-card .account-action-neutral { color: #344b56; background: #f2f5f5; border-color: #cbd8d6; }
+.student-accounts-card .account-action-neutral:hover { background: #e2eae9; }
+.student-accounts-card .account-action-warning { color: #77500d; background: #fff4d9; border-color: #e8d19a; }
+.student-accounts-card .account-action-warning:hover { background: #fce7b4; }
+.student-accounts-card .account-action-danger { color: #a02e38; background: #fff1f1; border-color: #e6bdc0; }
+.student-accounts-card .account-action-danger:hover { background: #fbdcde; }

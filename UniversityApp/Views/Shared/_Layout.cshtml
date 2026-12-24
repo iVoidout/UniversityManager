@@ -50,12 +50,17 @@
                                 <svg class="ui-icon"><use href="#i-grid" /></svg>
                                 Dashboard
                             </a>
+                            <a class="side-link @(controller == "StudentAccounts" ? "active" : "")"
+                               asp-controller="StudentAccounts" asp-action="Index">
+                                <svg class="ui-icon" aria-hidden="true"><use href="#i-accounts" /></svg>
+                                Student Accounts
+                            </a>
                         }
+
                     }
                     else if (User.IsInRole("Student"))
                     {
                         <span class="nav-heading">Student portal</span>
-                        <span class="nav-heading">Administration</span>
                         {
                             <a class="side-link"
                             asp-controller="@dashboardController"
@@ -68,7 +73,6 @@
                     else if (User.IsInRole("Instructor"))
                     {
                         <span class="nav-heading">Instructor portal</span>
-                        <span class="nav-heading">Administration</span>
                         {
                             <a class="side-link"
                             asp-controller="@dashboardController"

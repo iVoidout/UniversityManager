@@ -214,4 +214,55 @@ public partial class UniversityRepository
 
         return enrollments;
     }
+    public async Task<string?> GetStudentNationalIdAsync(string studentId)
+    {
+        await using var connection = new SqlConnection(_connectionString);
+        await using var command = new SqlCommand(
+            "SELECT RTRIM(national_id) FROM Students WHERE student_id = @student_id",
+            connection);
+
+        command.Parameters.Add("@student_id", SqlDbType.Char, 10).Value =
+            studentId.Trim();
+
+        await connection.OpenAsync();
+
+        var result = await command.ExecuteScalarAsync();
+
+        return result == null || result == DBNull.Value
+            ? null
+            : result.ToString()?.Trim();
+    }
+    public async Task<List<StudentAccountViewModel>> GetStudentAccountsAsync()
+    {
+        var students = new List<StudentAccountViewModel>();
+
+        const string query = """
+            SELECT
+                s.student_id,
+                s.first_name,
+                s.last_name,
+                RTRIM(s.national_id) AS national_id
+            FROM Students s
+            ORDER BY s.student_id;
+            """;
+
+        await using var connection = new SqlConnection(_connectionString);
+        await using var command = new SqlCommand(query, connection);
+
+        await connection.OpenAsync();
+        await using var reader = await command.ExecuteReaderAsync();
+
+        while (await reader.ReadAsync())
+        {
+            students.Add(new StudentAccountViewModel
+            {
+                StudentId = reader["student_id"].ToString()!.Trim(),
+                FirstName = reader["first_name"].ToString()!,
+                LastName = reader["last_name"].ToString()!,
+                NationalId = reader["national_id"].ToString()!
+            });
+        }
+
+        return students;
+    }
 }

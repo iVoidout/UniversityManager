@@ -32,6 +32,14 @@
                         @item.Label
                     </a>
                 }
+                @if (Model.Portal == "Admin")
+                {
+                    <a class="side-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "StudentAccounts" ? "active" : "")"
+                       asp-controller="StudentAccounts" asp-action="Index">
+                        <svg class="ui-icon" aria-hidden="true"><use href="#i-accounts" /></svg>
+                        Student Accounts
+                    </a>
+                }
             </nav>
             <div class="sidebar-footer">
                     Academic management
