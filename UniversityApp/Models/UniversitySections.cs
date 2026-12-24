@@ -9,6 +9,7 @@ public static class UniversitySections
     [
         new("Student registration", "Create a new student record.", "Students", "Register"),
         new("Staff registration", "Create an academic staff record.", "Staff", "Register"),
+        new("Staff records", "Find and update academic staff information.", "Staff", "Records"),
         new("Student records", "Find and update student information.", "Students", "Records"),
         new("Semester management", "Manage academic terms and current semesters.")
     ];

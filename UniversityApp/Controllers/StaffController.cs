@@ -1,16 +1,90 @@
+
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Data.SqlClient;
 using UniversityApp.Data;
 using UniversityApp.Models;
-using Microsoft.AspNetCore.Authorization;
 
 namespace UniversityApp.Controllers;
 
 [Authorize(Roles = "Admin")]
 public class StaffController : Controller
 {
+    [HttpGet]
+    public async Task<IActionResult> Records(string? search, int page = 1)
+    {
+        search = string.IsNullOrWhiteSpace(search) ? null : search.Trim();
+        if (search?.Length > 10) return BadRequest("Enter at most 10 characters.");
+        var model = await _repository.GetStaffRecordsAsync(search, page);
+        return View("~/Views/Staff/Records.cshtml", model);
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> EditRecord(int id)
+    {
+        var form = await _repository.GetStaffRecordAsync(id);
+        if (form is null) return NotFound();
+        await LoadRecordOptionsAsync(form);
+        return View("~/Views/Staff/EditRecord.cshtml", form);
+    }
+
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> EditRecord(StaffEditForm form)
+    {
+        var existing = await _repository.GetStaffRecordAsync(form.StaffId);
+        if (existing is null) return NotFound();
+        form.NationalId = existing.NationalId;
+        form.Department = existing.Department;
+        form.Role = existing.Role;
+        if (form.BirthDate?.Date > DateTime.Today ||
+            (form.BirthDate.HasValue && form.HiringDate.HasValue && form.BirthDate > form.HiringDate))
+            ModelState.AddModelError(nameof(form.BirthDate), "Birth date cannot be after today or hiring.");
+        if (ModelState.IsValid)
+        {
+            try
+            {
+                await _repository.UpdateStaffRecordAsync(form);
+                TempData["StaffRecordSuccess"] = "Staff record updated.";
+                return RedirectToAction(nameof(Records));
+            }
+            catch (SqlException ex)
+            {
+                form.ErrorMessage = ex.Number switch
+                {
+                    50068 => "Staff member does not exist.",
+                    50060 => "First and last names are required.",
+                    50062 => "Select a valid gender.",
+                    50063 => "Hiring date is required.",
+                    50064 => "Birth date cannot be after today or hiring.",
+                    50004 => "Department does not exist.",
+                    50066 => "Select an existing staff role.",
+                    50067 => "The selected department already has a head.",
+                    50069 => "This instructor has course offerings and cannot change role.",
+                    _ => "The staff record could not be saved."
+                };
+            }
+        }
+        await LoadRecordOptionsAsync(form);
+        return View("~/Views/Staff/EditRecord.cshtml", form);
+    }
+
+    private async Task LoadRecordOptionsAsync(StaffEditForm form)
+    {
+        form.Departments = await _repository.GetDepartmentsAsync();
+        form.Roles = await _repository.GetStaffRolesAsync();
+    }
+
     private readonly UniversityRepository _repository;
-    public StaffController(UniversityRepository repository) => _repository = repository;
+    private readonly UserManager<ApplicationUser> _userManager;
+
+    public StaffController(
+        UniversityRepository repository,
+        UserManager<ApplicationUser> userManager)
+    {
+        _repository = repository;
+        _userManager = userManager;
+    }
 
     [HttpGet]
     public async Task<IActionResult> Register()
@@ -23,15 +97,77 @@ public class StaffController : Controller
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> Register(StaffRegistrationViewModel form)
     {
+        if (form.RoleId is not (1 or 2 or 3))
+            ModelState.AddModelError(nameof(form.RoleId), "Select a valid staff role.");
+
         if (form.BirthDate?.Date > DateTime.Today ||
-            (form.BirthDate.HasValue && form.HiringDate.HasValue && form.BirthDate > form.HiringDate))
-            ModelState.AddModelError(nameof(form.BirthDate), "Birth date cannot be after today or the hiring date.");
+            (form.BirthDate.HasValue &&
+             form.HiringDate.HasValue &&
+             form.BirthDate > form.HiringDate))
+        {
+            ModelState.AddModelError(
+                nameof(form.BirthDate),
+                "Birth date cannot be after today or the hiring date.");
+        }
+
         if (ModelState.IsValid)
         {
             try
             {
-                int id = await _repository.RegisterStaffAsync(form);
-                TempData["StaffRegistrationSuccess"] = $"Staff registered successfully. Staff ID: {id}.";
+
+                int staffId = await _repository.RegisterStaffAsync(form);
+
+
+                string identityRole = form.RoleId switch
+                {
+                    1 => "Instructor",
+                    2 => "Admin",
+                    3 => "Admin",
+                    _ => throw new InvalidOperationException("Invalid staff role.")
+                };
+
+                var user = new ApplicationUser
+                {
+                    UserName = staffId.ToString(),
+                    StaffId = staffId
+                };
+
+
+                var createResult = await _userManager.CreateAsync(
+                    user,
+                    form.NationalId.Trim());
+
+                if (!createResult.Succeeded)
+                {
+                    form.ErrorMessage =
+                        $"Staff record #{staffId} was created, but the login account failed: " +
+                        string.Join("; ", createResult.Errors.Select(e => e.Description));
+
+                    await LoadOptionsAsync(form);
+                    return View(form);
+                }
+                var roleResult = await _userManager.AddToRoleAsync(
+                    user,
+                    identityRole);
+
+                if (!roleResult.Succeeded)
+                {
+                    await _userManager.DeleteAsync(user);
+
+                    form.ErrorMessage =
+                        $"Staff record #{staffId} was created, but role assignment failed: " +
+                        string.Join("; ", roleResult.Errors.Select(e => e.Description));
+
+                    await LoadOptionsAsync(form);
+                    return View(form);
+                }
+
+                TempData["StaffRegistrationSuccess"] =
+                    $"Staff registered successfully. " +
+                    $"Staff ID: {staffId}. " +
+                    $"Username: {staffId}. " +
+                    $"Identity role: {identityRole}.";
+
                 return RedirectToAction(nameof(Register));
             }
             catch (SqlException ex)
@@ -51,6 +187,7 @@ public class StaffController : Controller
                 };
             }
         }
+
         await LoadOptionsAsync(form);
         return View(form);
     }

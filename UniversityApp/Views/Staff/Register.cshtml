@@ -20,14 +20,17 @@
                 <div class="col-md-6">
                     <label asp-for="FirstName" class="form-label"></label>
                     <input asp-for="FirstName" class="form-control" maxlength="100" required />
+                    <span asp-validation-for="FirstName" class="text-danger"></span>
                 </div>
                 <div class="col-md-6">
                     <label asp-for="LastName" class="form-label"></label>
                     <input asp-for="LastName" class="form-control" maxlength="100" required />
+                    <span asp-validation-for="LastName" class="text-danger"></span>
                 </div>
                 <div class="col-md-6">
                     <label asp-for="NationalId" class="form-label"></label>
                     <input asp-for="NationalId" class="form-control" minlength="10" maxlength="10" required />
+                    <span asp-validation-for="NationalId" class="text-danger"></span>
                 </div>
                 <div class="col-md-6">
                     <label asp-for="Gender" class="form-label"></label>
@@ -35,14 +38,17 @@
                         <option value="">Not specified</option>
                         <option value="1">Male</option><option value="2">Female</option>
                     </select>
+                    <span asp-validation-for="Gender" class="text-danger"></span>
                 </div>
                 <div class="col-md-6">
                     <label asp-for="BirthDate" class="form-label"></label>
                     <input asp-for="BirthDate" type="date" class="form-control" />
+                    <span asp-validation-for="BirthDate" class="text-danger"></span>
                 </div>
                 <div class="col-md-6">
                     <label asp-for="Phone" class="form-label"></label>
                     <input asp-for="Phone" type="tel" maxlength="15" class="form-control" />
+                    <span asp-validation-for="Phone" class="text-danger"></span>
                 </div>
                 <div class="col-md-6">
                     <label asp-for="DepartmentId" class="form-label"></label>
@@ -53,6 +59,7 @@
                             <option value="@department.Id">@department.Name</option>
                         }
                     </select>
+                    <span asp-validation-for="DepartmentId" class="text-danger"></span>
                 </div>
                 <div class="col-md-6">
                     <label asp-for="RoleId" class="form-label"></label>
@@ -63,19 +70,23 @@
                             <option value="@role.Id">@role.Name</option>
                         }
                     </select>
+                    <span asp-validation-for="RoleId" class="text-danger"></span>
                 </div>
                 <div class="col-md-6">
                     <label asp-for="HiringDate" class="form-label"></label>
                     <input asp-for="HiringDate" type="date" class="form-control" required />
+                    <span asp-validation-for="HiringDate" class="text-danger"></span>
                 </div>
-                <div id="instructorDetails" class="row g-3 mx-0">
+                <div id="instructorDetails" class="row g-3 mx-0 @(Model.RoleId == 1 ? "" : "d-none")">
                     <div class="col-md-6">
                         <label asp-for="Degree" class="form-label"></label>
                         <input asp-for="Degree" class="form-control" maxlength="100" />
+                        <span asp-validation-for="Degree" class="text-danger"></span>
                     </div>
                     <div class="col-md-6">
                         <label asp-for="Specialization" class="form-label"></label>
                         <input asp-for="Specialization" class="form-control" maxlength="100" />
+                        <span asp-validation-for="Specialization" class="text-danger"></span>
                     </div>
                 </div>
             </div>
