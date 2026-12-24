@@ -2,9 +2,26 @@
 
 @{
     ViewData["Title"] = "Student Accounts";
+    var search = ViewData["Search"] as string;
+    var page = (int)(ViewData["Page"] ?? 1);
+    var total = (int)(ViewData["Total"] ?? 0);
+    var pages = Math.Max(1, (int)Math.Ceiling(total / 25.0));
 }
 
 <h2>Student Accounts</h2>
+<form asp-action="Index" method="get" class="card card-body mt-3">
+    <div class="row g-2 align-items-end">
+        <div class="col-md-7">
+            <label for="studentSearch" class="form-label">Student ID or national ID</label>
+            <input id="studentSearch" name="search" value="@search" maxlength="10"
+                   class="form-control" placeholder="Enter all or part of an ID" />
+        </div>
+        <div class="col-md-5 d-flex gap-2">
+            <button type="submit" class="btn btn-primary">Search</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Clear</a>
+        </div>
+    </div>
+</form>
 
 @if (TempData["Success"] != null)
 {
@@ -78,3 +95,21 @@
 </table>
 </div>
 </div>
+@if (total == 0)
+{
+    <p class="text-muted mt-3">No students found.</p>
+}
+else
+{
+    <nav class="d-flex flex-wrap align-items-center gap-3 mt-3" aria-label="Student account pages">
+        <span class="text-muted">Page @(page) of @pages · @total students</span>
+        @if (page > 1)
+        {
+            <a class="btn btn-outline-secondary" asp-action="Index" asp-route-search="@search" asp-route-page="@(page - 1)">Previous</a>
+        }
+        @if (page < pages)
+        {
+            <a class="btn btn-primary" asp-action="Index" asp-route-search="@search" asp-route-page="@(page + 1)">Next</a>
+        }
+    </nav>
+}

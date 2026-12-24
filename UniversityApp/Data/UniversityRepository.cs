@@ -232,7 +232,8 @@ public partial class UniversityRepository
             ? null
             : result.ToString()?.Trim();
     }
-    public async Task<List<StudentAccountViewModel>> GetStudentAccountsAsync()
+    public async Task<(List<StudentAccountViewModel> Students, int Total, int Page)> GetStudentAccountsAsync(
+        string? search, int page)
     {
         var students = new List<StudentAccountViewModel>();
 
@@ -243,13 +244,26 @@ public partial class UniversityRepository
                 s.last_name,
                 RTRIM(s.national_id) AS national_id
             FROM Students s
-            ORDER BY s.student_id;
+            WHERE @search IS NULL OR CHARINDEX(@search, s.student_id) > 0
+               OR CHARINDEX(@search, s.national_id) > 0
+            ORDER BY s.student_id
+            OFFSET @offset ROWS FETCH NEXT 25 ROWS ONLY;
             """;
 
         await using var connection = new SqlConnection(_connectionString);
-        await using var command = new SqlCommand(query, connection);
-
+        await using var countCommand = new SqlCommand("""
+            SELECT COUNT(*) FROM Students s
+            WHERE @search IS NULL OR CHARINDEX(@search, s.student_id) > 0
+               OR CHARINDEX(@search, s.national_id) > 0
+            """, connection);
+        countCommand.Parameters.Add("@search", SqlDbType.VarChar, 10).Value =
+            (object?)search ?? DBNull.Value;
         await connection.OpenAsync();
+        int total = Convert.ToInt32(await countCommand.ExecuteScalarAsync());
+        page = Math.Clamp(page, 1, Math.Max(1, (int)Math.Ceiling(total / 25.0)));
+        await using var command = new SqlCommand(query, connection);
+        command.Parameters.Add("@search", SqlDbType.VarChar, 10).Value = (object?)search ?? DBNull.Value;
+        command.Parameters.Add("@offset", SqlDbType.Int).Value = (page - 1) * 25;
         await using var reader = await command.ExecuteReaderAsync();
 
         while (await reader.ReadAsync())
@@ -263,6 +277,6 @@ public partial class UniversityRepository
             });
         }
 
-        return students;
+        return (students, total, page);
     }
 }

@@ -21,9 +21,16 @@ public class StudentAccountsController : Controller
     }
 
     [HttpGet]
-    public async Task<IActionResult> Index()
+    public async Task<IActionResult> Index(string? search, int page = 1)
     {
-        var students = await _repository.GetStudentAccountsAsync();
+        search = string.IsNullOrWhiteSpace(search) ? null : search.Trim();
+        if (search?.Length > 10)
+            return BadRequest("Student IDs and national IDs contain at most 10 characters.");
+        var result = await _repository.GetStudentAccountsAsync(search, page);
+        var students = result.Students;
+        ViewData["Search"] = search;
+        ViewData["Page"] = result.Page;
+        ViewData["Total"] = result.Total;
 
         foreach (var student in students)
         {
