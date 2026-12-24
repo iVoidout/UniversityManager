@@ -60,6 +60,11 @@
                                 <svg class="ui-icon" aria-hidden="true"><use href="#i-students" /></svg>
                                 Student Records
                             </a>
+                            <a class="side-link @(controller == "Staff" && action == "Register" ? "active" : "")"
+                               asp-controller="Staff" asp-action="Register">
+                                <svg class="ui-icon" aria-hidden="true"><use href="#i-building" /></svg>
+                                Staff Registration
+                            </a>
                         }
 
                     }

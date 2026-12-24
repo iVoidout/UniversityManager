@@ -15,7 +15,7 @@ public static class IdentitySeeder
         var userManager = scope.ServiceProvider
             .GetRequiredService<UserManager<ApplicationUser>>();
 
-        string[] roles = { "Admin", "Instructor", "Student" };
+        string[] roles = { "Admin", "Instructor", "Student", "DepartmentHead" };
 
         foreach (var role in roles)
         {
