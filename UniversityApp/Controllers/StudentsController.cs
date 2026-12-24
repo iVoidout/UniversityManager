@@ -3,6 +3,7 @@ using Microsoft.Data.SqlClient;
 using UniversityApp.Data;
 using UniversityApp.Models;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 namespace UniversityApp.Controllers;
 
 [Authorize(Roles = "Admin")]
@@ -10,11 +11,13 @@ public class StudentsController : Controller
 {
     private readonly UniversityRepository _repository;
     private readonly ILogger<StudentsController> _logger;
+    private readonly UserManager<ApplicationUser> _userManager;
 
-    public StudentsController(UniversityRepository repository, ILogger<StudentsController> logger)
+    public StudentsController(UniversityRepository repository, ILogger<StudentsController> logger,  UserManager<ApplicationUser> userManager)
     {
         _repository = repository;
         _logger = logger;
+        _userManager = userManager;
     }
 
     [HttpGet]
@@ -41,7 +44,50 @@ public class StudentsController : Controller
             try
             {
                 var studentId = await _repository.RegisterStudentAsync(model);
-                TempData["RegistrationSuccess"] = $"Student registered successfully. ID: {studentId}";
+
+                var user = new ApplicationUser
+                {
+                    UserName = studentId,
+                    StudentId = studentId
+                };
+
+                var result = await _userManager.CreateAsync(user, model.NationalId);
+
+                if (!result.Succeeded)
+                {
+                    var errors = string.Join("; ", result.Errors.Select(e => e.Description));
+
+                    _logger.LogError(
+                        "Student {StudentId} was registered, but Identity account creation failed: {Errors}",
+                        studentId,
+                        errors);
+
+                    TempData["RegistrationError"] =
+                        $"Student {studentId} was registered, but their login account could not be created: {errors}";
+
+                    return RedirectToAction(nameof(Register));
+                }
+
+                var roleResult = await _userManager.AddToRoleAsync(user, "Student");
+
+                if (!roleResult.Succeeded)
+                {
+                    var errors = string.Join("; ", roleResult.Errors.Select(e => e.Description));
+
+                    _logger.LogError(
+                        "Identity account for student {StudentId} was created, but role assignment failed: {Errors}",
+                        studentId,
+                        errors);
+
+                    TempData["RegistrationError"] =
+                        $"Student {studentId} was registered and an account was created, but the Student role could not be assigned: {errors}";
+
+                    return RedirectToAction(nameof(Register));
+                }
+
+                TempData["RegistrationSuccess"] =
+                    $"Student registered. Username: {studentId}. Password: {model.NationalId}";
+
                 return RedirectToAction(nameof(Register));
             }
             catch (SqlException ex)
