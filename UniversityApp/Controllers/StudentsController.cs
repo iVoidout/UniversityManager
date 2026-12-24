@@ -9,6 +9,71 @@ namespace UniversityApp.Controllers;
 [Authorize(Roles = "Admin")]
 public class StudentsController : Controller
 {
+    [HttpGet]
+    public async Task<IActionResult> Records(string? search, int page = 1)
+    {
+        search = string.IsNullOrWhiteSpace(search) ? null : search.Trim();
+        if (search?.Length > 10) return BadRequest("Enter at most 10 characters.");
+        var result = await _repository.GetStudentAccountsAsync(search, page);
+        ViewData["Search"] = search;
+        ViewData["Page"] = result.Page;
+        ViewData["Total"] = result.Total;
+        return View("~/Views/StudentRecords/Index.cshtml", result.Students);
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> EditRecord(string id)
+    {
+        if (string.IsNullOrWhiteSpace(id) || id.Length != 10) return NotFound();
+        var form = await _repository.GetStudentRecordAsync(id);
+        if (form is null) return NotFound();
+        await LoadRecordOptionsAsync(form);
+        return View("~/Views/StudentRecords/Edit.cshtml", form);
+    }
+
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> EditRecord(StudentEditForm form)
+    {
+        if (string.IsNullOrWhiteSpace(form.StudentId) || form.StudentId.Length != 10) return BadRequest();
+        if (form.BirthDate?.Date > DateTime.Today)
+            ModelState.AddModelError(nameof(form.BirthDate), "Birth date cannot be in the future.");
+        if (ModelState.IsValid)
+        {
+            try
+            {
+                await _repository.UpdateStudentRecordAsync(form);
+                TempData["RecordSuccess"] = "Student information updated.";
+                return RedirectToAction(nameof(Records));
+            }
+            catch (SqlException ex)
+            {
+                form.ErrorMessage = ex.Number switch
+                {
+                    50025 => "Student does not exist.",
+                    50051 => "First and last names are required.",
+                    50003 => "Select a valid gender.",
+                    50052 => "Birth date cannot be in the future.",
+                    50004 => "Department does not exist.",
+                    50005 => "Entry semester does not exist.",
+                    50007 => "Student status does not exist.",
+                    _ => "The record could not be saved."
+                };
+            }
+        }
+        var existing = await _repository.GetStudentRecordAsync(form.StudentId);
+        if (existing is null) return NotFound();
+        form.NationalId = existing.NationalId;
+        await LoadRecordOptionsAsync(form);
+        return View("~/Views/StudentRecords/Edit.cshtml", form);
+    }
+
+    private async Task LoadRecordOptionsAsync(StudentEditForm form)
+    {
+        form.Departments = await _repository.GetDepartmentsAsync();
+        form.Statuses = await _repository.GetStudentStatusesAsync();
+        form.Semesters = await _repository.GetSemestersAsync();
+    }
+
     private readonly UniversityRepository _repository;
     private readonly ILogger<StudentsController> _logger;
     private readonly UserManager<ApplicationUser> _userManager;

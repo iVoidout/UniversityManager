@@ -1050,3 +1050,52 @@ BEGIN
 END;
 GO
 
+
+-- Update Students
+CREATE OR ALTER PROCEDURE dbo.pr_Student_Update
+    @student_id CHAR(10),
+    @first_name VARCHAR(100),
+    @last_name VARCHAR(100),
+    @gender TINYINT = NULL,
+    @birth_date DATE = NULL,
+    @phone VARCHAR(20) = NULL,
+    @department_id INT,
+    @entry_semester_id CHAR(4),
+    @status_id INT
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SET XACT_ABORT ON;
+    BEGIN TRY
+        BEGIN TRANSACTION;
+
+        IF NOT EXISTS (SELECT 1 FROM Students WITH (UPDLOCK, HOLDLOCK) WHERE student_id = @student_id)
+            THROW 50025, 'Student does not exist.', 1;
+        IF NULLIF(LTRIM(RTRIM(@first_name)), '') IS NULL OR NULLIF(LTRIM(RTRIM(@last_name)), '') IS NULL
+            THROW 50051, 'First and last names are required.', 1;
+        IF @gender IS NOT NULL AND @gender NOT IN (1, 2)
+            THROW 50003, 'Invalid gender.', 1;
+        IF @birth_date > CONVERT(DATE, GETDATE())
+            THROW 50052, 'Birth date cannot be in the future.', 1;
+        IF NOT EXISTS (SELECT 1 FROM Departments WHERE department_id = @department_id)
+            THROW 50004, 'Department does not exist.', 1;
+        IF NOT EXISTS (SELECT 1 FROM Semesters WHERE semester_id = @entry_semester_id)
+            THROW 50005, 'Entry semester does not exist.', 1;
+        IF NOT EXISTS (SELECT 1 FROM Student_Status WHERE status_id = @status_id)
+            THROW 50007, 'Student status does not exist.', 1;
+
+        UPDATE Students
+        SET first_name = LTRIM(RTRIM(@first_name)), last_name = LTRIM(RTRIM(@last_name)),
+            gender = @gender, birth_date = @birth_date, phone = @phone,
+            department_id = @department_id, entry_semester_id = @entry_semester_id,
+            status_id = @status_id
+        WHERE student_id = @student_id;
+
+        COMMIT TRANSACTION;
+    END TRY
+    BEGIN CATCH
+        IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION;
+        THROW;
+    END CATCH
+END
+GO

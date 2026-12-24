@@ -55,6 +55,11 @@
                                 <svg class="ui-icon" aria-hidden="true"><use href="#i-accounts" /></svg>
                                 Student Accounts
                             </a>
+                            <a class="side-link @(controller == "Students" && (action == "Records" || action == "EditRecord") ? "active" : "")"
+                               asp-controller="Students" asp-action="Records">
+                                <svg class="ui-icon" aria-hidden="true"><use href="#i-students" /></svg>
+                                Student Records
+                            </a>
                         }
 
                     }

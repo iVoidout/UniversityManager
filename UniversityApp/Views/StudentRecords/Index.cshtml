@@ -1,0 +1,63 @@
+@model List<UniversityApp.Models.StudentAccountViewModel>
+@{
+    ViewData["Title"] = "Student Records";
+    var search = ViewData["Search"] as string;
+    var page = (int)(ViewData["Page"] ?? 1);
+    var total = (int)(ViewData["Total"] ?? 0);
+    var pages = Math.Max(1, (int)Math.Ceiling(total / 25.0));
+}
+<div class="section-page-head theme-administration">
+    <span class="section-icon"><svg class="ui-icon"><use href="#i-students" /></svg></span>
+    <div><div class="overline">Administration</div><h1>Student records</h1>
+        <p>Find and update student academic and personal information.</p></div>
+</div>
+@if (TempData["RecordSuccess"] is string success)
+{
+    <div class="alert alert-success" role="status">@success</div>
+}
+<div class="card mb-4"><div class="card-body">
+    <form asp-controller="Students" asp-action="Records" method="get" class="row g-2 align-items-end">
+        <div class="col-md-7">
+            <label for="recordSearch" class="form-label">Student ID or national ID</label>
+            <input id="recordSearch" name="search" value="@search" maxlength="10" class="form-control" placeholder="Enter all or part of an ID" />
+        </div>
+        <div class="col-md-5 d-flex gap-2">
+            <button class="btn btn-primary" type="submit">Search</button>
+            <a class="btn btn-outline-secondary" asp-controller="Students" asp-action="Records">Clear</a>
+        </div>
+    </form>
+</div></div>
+<div class="card"><div class="table-responsive">
+    <table class="table align-middle mb-0">
+        <thead><tr><th>Student ID</th><th>Name</th><th></th></tr></thead>
+        <tbody>
+            @foreach (var student in Model)
+            {
+                <tr><td>@student.StudentId</td><td>@student.FirstName @student.LastName</td>
+                    <td class="text-end"><a class="btn btn-sm btn-outline-primary" asp-controller="Students"
+                        asp-action="EditRecord" asp-route-id="@student.StudentId">Edit record</a></td></tr>
+            }
+        </tbody>
+    </table>
+</div>
+@if (total == 0)
+{
+    <div class="card-body text-muted">No students found.</div>
+}
+</div>
+@if (total > 0)
+{
+    <nav class="d-flex flex-wrap align-items-center gap-3 mt-3" aria-label="Student record pages">
+        <span class="text-muted">Page @(page) of @pages · @total students</span>
+        @if (page > 1)
+        {
+            <a class="btn btn-outline-secondary" asp-controller="Students" asp-action="Records"
+               asp-route-search="@search" asp-route-page="@(page - 1)">Previous</a>
+        }
+        @if (page < pages)
+        {
+            <a class="btn btn-primary" asp-controller="Students" asp-action="Records"
+               asp-route-search="@search" asp-route-page="@(page + 1)">Next</a>
+        }
+    </nav>
+}

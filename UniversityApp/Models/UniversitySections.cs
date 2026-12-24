@@ -8,6 +8,7 @@ public static class UniversitySections
     private static readonly SectionTool[] AdministrationTools =
     [
         new("Student registration", "Create a new student record.", "Students", "Register"),
+        new("Student records", "Find and update student information.", "Students", "Records"),
         new("Semester management", "Manage academic terms and current semesters.")
     ];
 
