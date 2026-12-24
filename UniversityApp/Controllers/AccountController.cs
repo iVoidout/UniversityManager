@@ -54,6 +54,9 @@ public class AccountController : Controller
 
             if (await _userManager.IsInRoleAsync(user, "Admin"))
                 return RedirectToAction("Index", "AdminPortal");
+            
+            if (await _userManager.IsInRoleAsync(user, "DepartmentHead"))
+                return RedirectToAction("Index", "AdminPortal");
 
             if (await _userManager.IsInRoleAsync(user, "Student"))
                 return RedirectToAction("Index", "StudentPortal");
