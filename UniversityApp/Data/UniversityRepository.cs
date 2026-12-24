@@ -46,11 +46,13 @@ public partial class UniversityRepository
         return options;
     }
 
-    public async Task RegisterStudentAsync(StudentRegistrationViewModel student)
+    public async Task<string> RegisterStudentAsync(StudentRegistrationViewModel student)
     {
         await using var connection = new SqlConnection(_connectionString);
         await using var command = new SqlCommand("pr_Student_Register", connection);
+
         command.CommandType = CommandType.StoredProcedure;
+
         command.Parameters.Add("@first_name", SqlDbType.VarChar, 100).Value = student.FirstName.Trim();
         command.Parameters.Add("@last_name", SqlDbType.VarChar, 100).Value = student.LastName.Trim();
         command.Parameters.Add("@national_id", SqlDbType.Char, 10).Value = student.NationalId.Trim();
@@ -61,8 +63,14 @@ public partial class UniversityRepository
         command.Parameters.Add("@department_id", SqlDbType.Int).Value = student.DepartmentId!.Value;
         command.Parameters.Add("@status_id", SqlDbType.Int).Value = student.StatusId!.Value;
         command.Parameters.Add("@entry_semester_id", SqlDbType.Char, 4).Value = student.EntrySemesterId!;
+
+        var studentIdParameter = command.Parameters.Add("@student_id", SqlDbType.Char, 10);
+        studentIdParameter.Direction = ParameterDirection.Output;
+
         await connection.OpenAsync();
         await command.ExecuteNonQueryAsync();
+
+        return studentIdParameter.Value.ToString()!.Trim();
     }
 
     // ==========================================

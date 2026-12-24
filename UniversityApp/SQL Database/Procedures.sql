@@ -80,7 +80,8 @@ CREATE PROCEDURE pr_Student_Register
     @phone VARCHAR(15),
     @department_id INT,
     @status_id INT = 1,
-    @entry_semester_id CHAR(4) = NULL
+    @entry_semester_id CHAR(4) = NULL,
+    @student_id CHAR(10) OUTPUT
 	AS
 	BEGIN
 		SET NOCOUNT ON
@@ -102,6 +103,9 @@ CREATE PROCEDURE pr_Student_Register
 					@national_id =  @national_id, @gender = @gender, @birth_date = @birth_date, @phone = @phone,
 					@entry_semester_id = @entry_semester_id, @department_id = @department_id, @status_id = @status_id
 			COMMIT TRANSACTION
+
+            SET @student_id = @student_id_out;
+
 		END TRY
 		BEGIN CATCH
 			IF @@TRANCOUNT > 0
@@ -1045,3 +1049,4 @@ BEGIN
     ORDER BY start_date ASC;
 END;
 GO
+

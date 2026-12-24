@@ -40,8 +40,8 @@ public class StudentsController : Controller
         {
             try
             {
-                await _repository.RegisterStudentAsync(model);
-                TempData["RegistrationSuccess"] = "Student registered successfully.";
+                var studentId = await _repository.RegisterStudentAsync(model);
+                TempData["RegistrationSuccess"] = $"Student registered successfully. ID: {studentId}";
                 return RedirectToAction(nameof(Register));
             }
             catch (SqlException ex)
