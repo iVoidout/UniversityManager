@@ -45,7 +45,20 @@ public class StaffController : Controller
             try
             {
                 await _repository.UpdateStaffRecordAsync(form);
-                TempData["StaffRecordSuccess"] = "Staff record updated.";
+
+                var identityError = await SyncStaffIdentityRolesAsync(form);
+
+                if (identityError is null)
+                {
+                    TempData["StaffRecordSuccess"] =
+                        "Staff record and account permissions updated successfully.";
+                }
+                else
+                {
+                    TempData["StaffRecordWarning"] =
+                        $"Staff record was updated, but account permissions could not be synchronized: {identityError}";
+                }
+
                 return RedirectToAction(nameof(Records));
             }
             catch (SqlException ex)
@@ -193,6 +206,49 @@ public class StaffController : Controller
         return View(form);
     }
 
+    private async Task<string?> SyncStaffIdentityRolesAsync(StaffEditForm form)
+    {
+        var user = await _userManager.FindByNameAsync(form.StaffId.ToString());
+
+        if (user is null || user.StaffId != form.StaffId)
+            return "The staff login account could not be found or is incorrectly linked.";
+
+        var currentRoles = await _userManager.GetRolesAsync(user);
+
+        bool shouldBeAdmin = form.RoleId is 2 or 3;
+        bool shouldBeInstructor = form.IsInstructor;
+
+        var desiredRoles = new HashSet<string>();
+
+        if (shouldBeAdmin)
+            desiredRoles.Add("Admin");
+
+        if (shouldBeInstructor)
+            desiredRoles.Add("Instructor");
+
+        foreach (var role in new[] { "Admin", "Instructor" })
+        {
+            bool currentlyHasRole = currentRoles.Contains(role);
+            bool shouldHaveRole = desiredRoles.Contains(role);
+
+            if (currentlyHasRole && !shouldHaveRole)
+            {
+                var result = await _userManager.RemoveFromRoleAsync(user, role);
+
+                if (!result.Succeeded)
+                    return string.Join("; ", result.Errors.Select(e => e.Description));
+            }
+            else if (!currentlyHasRole && shouldHaveRole)
+            {
+                var result = await _userManager.AddToRoleAsync(user, role);
+
+                if (!result.Succeeded)
+                    return string.Join("; ", result.Errors.Select(e => e.Description));
+            }
+        }
+
+        return null;
+    }
     private async Task LoadOptionsAsync(StaffRegistrationViewModel form)
     {
         try
