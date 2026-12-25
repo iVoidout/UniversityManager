@@ -3,6 +3,7 @@
     var currentAction = ViewContext.RouteData.Values["action"]?.ToString();
     var area = currentController switch
     {
+        "AdminPortal" when currentAction is "Departments" or "Department" => "departments",
         "AdminPortal" when currentAction is "Semesters" or "Semester" or "SetCurrentSemester" => "calendar",
         "AdminPortal" when currentAction is "Courses" or "Course" or "Curriculum" or "DepartmentCurriculum" => "catalog",
         "AdminPortal" => null,

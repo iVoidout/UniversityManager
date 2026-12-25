@@ -1,0 +1,59 @@
+@model UniversityApp.Models.DepartmentManagementPage
+@{
+    ViewData["Title"] = "Department management";
+    var pages = Math.Max(1, (int)Math.Ceiling(Model.Total / 25.0));
+}
+<div class="section-page-head theme-departments">
+    <span class="section-icon"><svg class="ui-icon"><use href="#i-building" /></svg></span>
+    <div><div class="overline">Academic management</div><h1>Department management</h1>
+        <p>View departments, graduation requirements and assigned heads.</p></div>
+</div>
+@if (TempData["DepartmentSuccess"] is string success)
+{
+    <div class="alert alert-success" role="status">@success</div>
+}
+<div class="card mb-4"><div class="card-body">
+    <form asp-action="Departments" method="get" class="row g-2 align-items-end">
+        <div class="col-md-7">
+            <label for="search" class="form-label">Department ID or name</label>
+            <input id="search" name="search" value="@Model.Search" maxlength="100" class="form-control" />
+        </div>
+        <div class="col-md-5 d-flex flex-wrap gap-2">
+            <button class="btn btn-primary" type="submit">Search</button>
+            <a class="btn btn-outline-secondary" asp-action="Departments">Clear</a>
+            <a class="btn btn-outline-primary" asp-action="Department">Add department</a>
+        </div>
+    </form>
+</div></div>
+<div class="card"><div class="table-responsive">
+    <table class="table align-middle mb-0">
+        <thead><tr><th>ID</th><th>Department</th><th>Required credits</th><th>Department head</th><th></th></tr></thead>
+        <tbody>
+            @foreach (var department in Model.Departments)
+            {
+                <tr>
+                    <td>@department.Id</td><td>@department.Name</td>
+                    <td>@(department.RequiredCredits?.ToString() ?? "Not set")</td>
+                    <td>@(department.Head ?? "Not assigned")</td>
+                    <td class="text-end"><a class="btn btn-sm btn-outline-primary" asp-action="Department" asp-route-id="@department.Id">Edit</a></td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+@if (Model.Total == 0) { <div class="card-body text-muted">No departments found.</div> }
+</div>
+@if (Model.Total > 0)
+{
+    <nav class="d-flex flex-wrap align-items-center gap-3 mt-3" aria-label="Department pages">
+        <span class="text-muted">Page @Model.Page of @pages · @Model.Total departments</span>
+        @if (Model.Page > 1)
+        {
+            <a class="btn btn-outline-secondary" asp-action="Departments" asp-route-search="@Model.Search" asp-route-page="@(Model.Page - 1)">Previous</a>
+        }
+        @if (Model.Page < pages)
+        {
+            <a class="btn btn-primary" asp-action="Departments" asp-route-search="@Model.Search" asp-route-page="@(Model.Page + 1)">Next</a>
+        }
+    </nav>
+}

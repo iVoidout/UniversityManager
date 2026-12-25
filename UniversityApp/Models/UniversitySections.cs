@@ -8,6 +8,10 @@ public static class AdminAreas
 {
     public static readonly AdminArea[] All =
     [
+        new("departments", "Department management", "Maintain departments and graduation requirements.", "building",
+        [
+            new("Manage departments", "View and edit departments and graduation credits.", "AdminPortal", "Departments")
+        ]),
         new("calendar", "Semester management", "Plan academic terms and select the current semester.", "layers",
         [
             new("Manage semesters", "Create semesters, edit dates and set the current semester.", "AdminPortal", "Semesters")

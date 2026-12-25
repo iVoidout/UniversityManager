@@ -14,6 +14,69 @@ public class AdminPortalController : Controller
     public IActionResult Index() => View(PortalPages.Create("Admin", "dashboard"));
 
     [HttpGet]
+    public async Task<IActionResult> Departments(string? search, int page = 1)
+    {
+        search = string.IsNullOrWhiteSpace(search) ? null : search.Trim();
+        if (search?.Length > 100) return BadRequest();
+        return View(await _repository.GetDepartmentManagementAsync(search, page));
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> Department(int? id)
+    {
+        var form = id.HasValue ? await _repository.GetDepartmentFormAsync(id.Value) : new DepartmentForm();
+        if (form is null) return NotFound();
+        await LoadDepartmentHeadOptionsAsync(form);
+        return View(form);
+    }
+
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> Department(DepartmentForm form)
+    {
+        if (string.IsNullOrWhiteSpace(form.Name))
+            ModelState.AddModelError(nameof(form.Name), "Department name is required.");
+        if (ModelState.IsValid)
+        {
+            try
+            {
+                await _repository.SaveDepartmentAsync(form);
+                TempData["DepartmentSuccess"] = form.DepartmentId.HasValue ? "Department updated." : "Department created.";
+                return RedirectToAction(nameof(Departments));
+            }
+            catch (SqlException ex)
+            {
+                ModelState.AddModelError("", ex.Number switch
+                {
+                    50130 => "Department name is required.",
+                    50131 => "Required credits must be positive.",
+                    50132 or 2601 or 2627 => "Department name already exists.",
+                    50133 => "Department not found.",
+                    50134 => "Select a staff member from this department.",
+                    50135 => "Choose an academic role for the previous head.",
+                    50136 => "The previous head must already be an instructor to receive the Instructor role.",
+                    50137 => "The selected staff member already heads another department.",
+                    50138 => "The department head changed. Review the current assignment and try again.",
+                    _ => $"Department could not be saved (SQL error {ex.Number})."
+                });
+            }
+        }
+        ModelState.Remove(nameof(form.CurrentHeadId));
+        await LoadDepartmentHeadOptionsAsync(form);
+        return View(form);
+    }
+
+    private async Task LoadDepartmentHeadOptionsAsync(DepartmentForm form)
+    {
+        if (form.DepartmentId is not int id) return;
+        var current = await _repository.GetDepartmentFormAsync(id);
+        form.CurrentHeadId = current?.HeadId;
+        form.CurrentHeadIsInstructor = current?.CurrentHeadIsInstructor ?? false;
+        form.HeadOptions = await _repository.GetDepartmentHeadOptionsAsync(id);
+        form.PreviousHeadRoles = (await _repository.GetStaffRolesAsync())
+            .Where(r => r.Id == 3 || (r.Id == 1 && form.CurrentHeadIsInstructor)).ToList();
+    }
+
+    [HttpGet]
     public async Task<IActionResult> Semesters() => View(await _repository.GetSemesterManagementAsync());
 
     [HttpGet]

@@ -1,0 +1,82 @@
+@model UniversityApp.Models.DepartmentForm
+@{
+    ViewData["Title"] = Model.DepartmentId.HasValue ? "Edit department" : "Add department";
+}
+<div class="section-page-head theme-departments">
+    <span class="section-icon"><svg class="ui-icon"><use href="#i-building" /></svg></span>
+    <div><div class="overline">Department management</div><h1>@ViewData["Title"]</h1></div>
+</div>
+<div class="card"><div class="card-body">
+    <form asp-action="Department" method="post">
+        <input asp-for="DepartmentId" type="hidden" />
+        <div asp-validation-summary="All" class="text-danger"></div>
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label asp-for="Name" class="form-label"></label>
+                <input asp-for="Name" class="form-control" maxlength="100" />
+                <span asp-validation-for="Name" class="text-danger"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="RequiredCredits" class="form-label"></label>
+                <input asp-for="RequiredCredits" type="number" min="1" class="form-control" />
+                <span asp-validation-for="RequiredCredits" class="text-danger"></span>
+            </div>
+            @if (Model.DepartmentId.HasValue)
+            {
+                <input asp-for="CurrentHeadId" type="hidden" />
+                <div class="col-md-6">
+                    <label asp-for="HeadId" class="form-label"></label>
+                    <select asp-for="HeadId" class="form-select" id="departmentHead">
+                        <option value="">No head assigned</option>
+                        @foreach (var staff in Model.HeadOptions)
+                        {
+                            <option value="@staff.Id">@staff.Name (@staff.Id)</option>
+                        }
+                    </select>
+                    <div class="form-text">Choose a staff member from this department.</div>
+                </div>
+                @if (Model.CurrentHeadId.HasValue)
+                {
+                    <div class="col-md-6" id="previousHeadRoleField">
+                        <label asp-for="PreviousHeadRoleId" class="form-label"></label>
+                        <select asp-for="PreviousHeadRoleId" class="form-select">
+                            <option value="">Select role if head changes</option>
+                            @foreach (var role in Model.PreviousHeadRoles)
+                            {
+                                <option value="@role.Id">@role.Name</option>
+                            }
+                        </select>
+                        <div class="form-text">Choose the previous head's academic role when replacing or removing them.</div>
+                    </div>
+                }
+            }
+        </div>
+        @if (!Model.DepartmentId.HasValue)
+        {
+            <p class="text-muted mt-3">Save the department first, then assign a head after staff have been added.</p>
+        }
+        <div class="d-flex gap-2">
+            <button class="btn btn-primary" type="submit">Save department</button>
+            <a class="btn btn-outline-secondary" asp-action="Departments">Cancel</a>
+        </div>
+    </form>
+</div></div>
+@section Scripts {
+    <script>
+        (() => {
+            const head = document.getElementById("departmentHead");
+            const field = document.getElementById("previousHeadRoleField");
+            if (!head || !field) return;
+            const role = field.querySelector("select");
+            const current = "@Model.CurrentHeadId";
+            function update() {
+                const changed = head.value !== current;
+                field.hidden = !changed;
+                role.disabled = !changed;
+                role.required = changed;
+            }
+            head.addEventListener("change", update);
+            update();
+        })();
+    </script>
+}
