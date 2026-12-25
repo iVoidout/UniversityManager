@@ -1,0 +1,66 @@
+@model UniversityApp.Models.CurriculumPage
+@{
+    ViewData["Title"] = "Department curricula";
+    var pages = Math.Max(1, (int)Math.Ceiling(Model.Total / 25.0));
+}
+<div class="section-page-head theme-departments">
+    <span class="section-icon"><svg class="ui-icon"><use href="#i-layers" /></svg></span>
+    <div><div class="overline">Course catalog</div><h1>Department curricula</h1>
+        <p>View the courses currently assigned to a department.</p></div>
+</div>
+<div class="card mb-4"><div class="card-body">
+    <form asp-action="DepartmentCurriculum" method="get" class="row g-3 align-items-end">
+        <div class="col-md-5">
+            <label for="departmentId" class="form-label">Department</label>
+            <select id="departmentId" name="departmentId" class="form-select" required>
+                <option value="">Select department</option>
+                @foreach (var department in Model.Departments)
+                {
+                    <option value="@department.Id" selected="@(Model.DepartmentId == department.Id)">@department.Name</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-5">
+            <label for="search" class="form-label">Search assigned courses</label>
+            <input id="search" name="search" value="@Model.Search" maxlength="150" class="form-control" />
+        </div>
+        <div class="col-md-2"><button class="btn btn-primary" type="submit">View</button></div>
+    </form>
+</div></div>
+@if (Model.DepartmentId.HasValue)
+{
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+        <h2 class="h4 mb-0">Current curriculum</h2>
+        <a class="btn btn-outline-primary" asp-action="Curriculum" asp-route-departmentId="@Model.DepartmentId">Manage assignments</a>
+    </div>
+    <div class="card"><div class="table-responsive">
+        <table class="table align-middle mb-0">
+            <thead><tr><th>Course ID</th><th>Course</th><th>Credits</th><th>Type</th></tr></thead>
+            <tbody>
+                @foreach (var course in Model.Courses)
+                {
+                    <tr><td>@course.Id</td><td>@course.Title</td><td>@course.Credits</td><td>@course.Type</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    @if (Model.Total == 0)
+    {
+        <div class="card-body text-muted">No assigned courses match this selection.</div>
+    }
+    </div>
+    @if (Model.Total > 0)
+    {
+        <nav class="d-flex flex-wrap align-items-center gap-3 mt-3" aria-label="Curriculum pages">
+            <span>Page @Model.Page of @pages</span>
+            @if (Model.Page > 1)
+            {
+                <a class="btn btn-outline-secondary" asp-action="DepartmentCurriculum" asp-route-departmentId="@Model.DepartmentId" asp-route-search="@Model.Search" asp-route-page="@(Model.Page - 1)">Previous</a>
+            }
+            @if (Model.Page < pages)
+            {
+                <a class="btn btn-primary" asp-action="DepartmentCurriculum" asp-route-departmentId="@Model.DepartmentId" asp-route-search="@Model.Search" asp-route-page="@(Model.Page + 1)">Next</a>
+            }
+        </nav>
+    }
+}

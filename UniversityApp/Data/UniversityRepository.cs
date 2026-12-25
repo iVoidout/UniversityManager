@@ -233,7 +233,7 @@ public partial class UniversityRepository
             : result.ToString()?.Trim();
     }
     public async Task<(List<StudentAccountViewModel> Students, int Total, int Page)> GetStudentAccountsAsync(
-        string? search, int page)
+        string? search, int page, bool newestFirst = false)
     {
         var students = new List<StudentAccountViewModel>();
 
@@ -246,7 +246,7 @@ public partial class UniversityRepository
             FROM Students s
             WHERE @search IS NULL OR CHARINDEX(@search, s.student_id) > 0
                OR CHARINDEX(@search, s.national_id) > 0
-            ORDER BY s.student_id
+            ORDER BY CASE WHEN @newest_first = 1 THEN s.student_id END DESC, s.student_id
             OFFSET @offset ROWS FETCH NEXT 25 ROWS ONLY;
             """;
 
@@ -262,6 +262,7 @@ public partial class UniversityRepository
         int total = Convert.ToInt32(await countCommand.ExecuteScalarAsync());
         page = Math.Clamp(page, 1, Math.Max(1, (int)Math.Ceiling(total / 25.0)));
         await using var command = new SqlCommand(query, connection);
+        command.Parameters.Add("@newest_first", SqlDbType.Bit).Value = newestFirst;
         command.Parameters.Add("@search", SqlDbType.VarChar, 10).Value = (object?)search ?? DBNull.Value;
         command.Parameters.Add("@offset", SqlDbType.Int).Value = (page - 1) * 25;
         await using var reader = await command.ExecuteReaderAsync();

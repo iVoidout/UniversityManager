@@ -8,6 +8,10 @@ public static class AdminAreas
 {
     public static readonly AdminArea[] All =
     [
+        new("calendar", "Semester management", "Plan academic terms and select the current semester.", "layers",
+        [
+            new("Manage semesters", "Create semesters, edit dates and set the current semester.", "AdminPortal", "Semesters")
+        ]),
         new("students", "Students", "Register students, maintain records and manage student accounts.", "students",
         [
             new("Student records", "Find and update student records.", "Students", "Records"),
@@ -17,12 +21,20 @@ public static class AdminAreas
         new("staff", "Staff and teaching", "Maintain staff records and review teaching assignments.", "building",
         [
             new("Staff records", "Find and update academic staff.", "Staff", "Records"),
+            new("Staff accounts", "Browse instructors and department heads.", "Staff", "Directory"),
             new("Register staff", "Create an academic staff record.", "Staff", "Register"),
             new("Teaching workspace", "Review teaching assignments and grades.", "InstructorWorkspace", "Index")
         ]),
         new("courses", "Course offerings", "Browse offerings, create groups and schedule classes.", "book",
         [
-            new("Manage offerings", "Browse offerings and access creation and scheduling.", "CourseOfferings", "Index")
+            new("Manage offerings", "Browse and create course offerings.", "CourseOfferings", "Index"),
+            new("Course schedules", "Manage weekly class times and rooms.", "OfferingPlanning", "Schedule")
+        ]),
+        new("catalog", "Course catalog", "View, create and update the university's courses.", "layers",
+        [
+            new("Manage courses", "Search the catalog, edit courses or add a new course.", "AdminPortal", "Courses"),
+            new("Curriculum management", "Assign courses to department curricula.", "AdminPortal", "Curriculum"),
+            new("Department curricula", "View the current courses for each department.", "AdminPortal", "DepartmentCurriculum")
         ]),
         new("enrollment", "Enrollment and results", "Manage enrollment periods, student enrollments and results.", "layers",
         [

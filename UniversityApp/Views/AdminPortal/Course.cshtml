@@ -1,0 +1,90 @@
+@model UniversityApp.Models.CourseEditForm
+@{
+    ViewData["Title"] = Model.CourseId.HasValue ? "Edit course" : "Add course";
+}
+<div class="section-page-head theme-departments">
+    <span class="section-icon"><svg class="ui-icon"><use href="#i-book" /></svg></span>
+    <div><div class="overline">Course catalog</div><h1>@ViewData["Title"]</h1></div>
+</div>
+<div class="card"><div class="card-body">
+    <form asp-action="Course" method="post">
+        <input asp-for="CourseId" type="hidden" />
+        <div asp-validation-summary="All" class="text-danger"></div>
+        <div class="row g-3">
+            <div class="col-md-8">
+                <label asp-for="Title" class="form-label"></label>
+                <input asp-for="Title" class="form-control" maxlength="150" />
+                <span asp-validation-for="Title" class="text-danger"></span>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="Credits" class="form-label"></label>
+                <input asp-for="Credits" class="form-control" type="number" min="1" max="255" />
+                <span asp-validation-for="Credits" class="text-danger"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="TypeId" class="form-label"></label>
+                <select asp-for="TypeId" class="form-select">
+                    <option value="">Select type</option>
+                    @foreach (var type in Model.Types) { <option value="@type.Id">@type.Name</option> }
+                </select>
+                <span asp-validation-for="TypeId" class="text-danger"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="DepartmentId" class="form-label"></label>
+                <select asp-for="DepartmentId" class="form-select">
+                    <option value="">Select department</option>
+                    @foreach (var department in Model.Departments) { <option value="@department.Id">@department.Name</option> }
+                </select>
+                <span asp-validation-for="DepartmentId" class="text-danger"></span>
+            </div>
+        </div>
+        <section class="mt-4">
+            <h2 class="h5">Prerequisite courses</h2>
+            <p class="text-muted">Choose courses with the same type and department. You can select more than one.</p>
+            <label for="prerequisiteSearch" class="form-label">Filter courses</label>
+            <input id="prerequisiteSearch" class="form-control mb-2" type="search" placeholder="Course ID or title" />
+            <div id="prerequisiteList" class="course-options">
+                @foreach (var option in Model.PrerequisiteOptions.Where(o => o.Id != Model.CourseId))
+                {
+                    <label class="form-check course-option" data-type="@option.TypeId" data-department="@option.DepartmentId">
+                        <input type="checkbox" class="form-check-input" name="PrerequisiteIds" value="@option.Id"
+                               checked="@Model.PrerequisiteIds.Contains(option.Id)" />
+                        <span>@option.Id · @option.Title</span>
+                    </label>
+                }
+            </div>
+            <p id="prerequisiteEmpty" class="text-muted mt-2" hidden>No matching courses.</p>
+        </section>
+        <div class="d-flex gap-2 mt-4">
+            <button class="btn btn-primary" type="submit">Save course</button>
+            <a class="btn btn-outline-secondary" asp-action="Courses">Cancel</a>
+        </div>
+    </form>
+</div></div>
+@section Scripts {
+    <script>
+        (() => {
+            const type = document.getElementById("TypeId");
+            const department = document.getElementById("DepartmentId");
+            const search = document.getElementById("prerequisiteSearch");
+            const options = [...document.querySelectorAll("#prerequisiteList .course-option")];
+            function update() {
+                const term = search.value.trim().toLowerCase();
+                let visible = 0;
+                options.forEach(option => {
+                    const eligible = option.dataset.type === type.value && option.dataset.department === department.value;
+                    const matches = option.textContent.toLowerCase().includes(term);
+                    option.hidden = !eligible || !matches;
+                    option.querySelector("input").disabled = !eligible;
+                    if (!eligible) option.querySelector("input").checked = false;
+                    if (!option.hidden) visible++;
+                });
+                document.getElementById("prerequisiteEmpty").hidden = visible > 0;
+            }
+            type.addEventListener("change", update);
+            department.addEventListener("change", update);
+            search.addEventListener("input", update);
+            update();
+        })();
+    </script>
+}

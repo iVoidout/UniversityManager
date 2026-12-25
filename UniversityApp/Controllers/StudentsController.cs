@@ -14,7 +14,7 @@ public class StudentsController : Controller
     {
         search = string.IsNullOrWhiteSpace(search) ? null : search.Trim();
         if (search?.Length > 10) return BadRequest("Enter at most 10 characters.");
-        var result = await _repository.GetStudentAccountsAsync(search, page);
+        var result = await _repository.GetStudentAccountsAsync(search, page, newestFirst: true);
         ViewData["Search"] = search;
         ViewData["Page"] = result.Page;
         ViewData["Total"] = result.Total;

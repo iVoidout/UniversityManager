@@ -1,0 +1,84 @@
+@model UniversityApp.Models.CurriculumPage
+@{
+    ViewData["Title"] = "Curriculum management";
+    var pages = Math.Max(1, (int)Math.Ceiling(Model.Total / 25.0));
+}
+<div class="section-page-head theme-departments">
+    <span class="section-icon"><svg class="ui-icon"><use href="#i-layers" /></svg></span>
+    <div><div class="overline">Course catalog</div><h1>Curriculum management</h1>
+        <p>Assign courses to department curricula.</p></div>
+</div>
+@if (TempData["CurriculumSuccess"] is string success)
+{
+    <div class="alert alert-success" role="status">@success</div>
+}
+@if (TempData["CurriculumError"] is string error)
+{
+    <div class="alert alert-danger" role="alert">@error</div>
+}
+<div class="card mb-4"><div class="card-body">
+    <a class="btn btn-outline-primary mb-3" asp-action="DepartmentCurriculum"
+       asp-route-departmentId="@Model.DepartmentId">View current curriculum</a>
+    <form asp-action="Curriculum" method="get" class="row g-3 align-items-end">
+        <div class="col-md-5">
+            <label for="departmentId" class="form-label">Department</label>
+            <select id="departmentId" name="departmentId" class="form-select" required>
+                <option value="">Select department</option>
+                @foreach (var department in Model.Departments)
+                {
+                    <option value="@department.Id" selected="@(Model.DepartmentId == department.Id)">@department.Name</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-5">
+            <label for="search" class="form-label">Search courses</label>
+            <input id="search" name="search" value="@Model.Search" maxlength="150" class="form-control" placeholder="Course ID or title" />
+        </div>
+        <div class="col-md-2"><button class="btn btn-primary" type="submit">View</button></div>
+    </form>
+</div></div>
+@if (Model.DepartmentId.HasValue)
+{
+    <div class="card"><div class="table-responsive">
+        <table class="table align-middle mb-0">
+            <thead><tr><th>Course ID</th><th>Course</th><th>Credits</th><th>Type</th><th>Curriculum</th><th></th></tr></thead>
+            <tbody>
+                @foreach (var course in Model.Courses)
+                {
+                    <tr>
+                        <td>@course.Id</td><td>@course.Title</td><td>@course.Credits</td><td>@course.Type</td>
+                        <td>@(course.Assigned ? "Assigned" : "Not assigned")</td>
+                        <td class="text-end">
+                            <form asp-action="ChangeCurriculum" method="post">
+                                <input type="hidden" name="departmentId" value="@Model.DepartmentId" />
+                                <input type="hidden" name="courseId" value="@course.Id" />
+                                <input type="hidden" name="search" value="@Model.Search" />
+                                <input type="hidden" name="page" value="@Model.Page" />
+                                <button type="submit" name="add" value="@(course.Assigned ? "false" : "true")"
+                                        class="btn btn-sm @(course.Assigned ? "btn-outline-danger" : "btn-outline-primary")">
+                                    @(course.Assigned ? "Remove" : "Add")
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    @if (Model.Total == 0) { <div class="card-body text-muted">No courses found.</div> }
+    </div>
+    @if (Model.Total > 0)
+    {
+        <nav class="d-flex flex-wrap align-items-center gap-3 mt-3" aria-label="Curriculum pages">
+            <span>Page @Model.Page of @pages</span>
+            @if (Model.Page > 1)
+            {
+                <a class="btn btn-outline-secondary" asp-action="Curriculum" asp-route-departmentId="@Model.DepartmentId" asp-route-search="@Model.Search" asp-route-page="@(Model.Page - 1)">Previous</a>
+            }
+            @if (Model.Page < pages)
+            {
+                <a class="btn btn-primary" asp-action="Curriculum" asp-route-departmentId="@Model.DepartmentId" asp-route-search="@Model.Search" asp-route-page="@(Model.Page + 1)">Next</a>
+            }
+        </nav>
+    }
+}

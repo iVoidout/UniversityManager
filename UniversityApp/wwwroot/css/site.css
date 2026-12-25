@@ -366,3 +366,6 @@ a:focus-visible, button:focus-visible { outline: 3px solid #55ae99; outline-offs
 @media (max-width: 650px) {
   .planner-course { grid-template-columns: 1fr; gap: 5px; }
 }
+.course-options { max-height: 240px; overflow-y: auto; border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; }
+.course-option { padding-top: 4px; padding-bottom: 4px; }
+.course-option[hidden] { display: none; }

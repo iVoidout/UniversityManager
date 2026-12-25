@@ -12,6 +12,14 @@ namespace UniversityApp.Controllers;
 public class StaffController : Controller
 {
     [HttpGet]
+    public async Task<IActionResult> Directory(string? search, int page = 1)
+    {
+        search = string.IsNullOrWhiteSpace(search) ? null : search.Trim();
+        if (search?.Length > 100) return BadRequest();
+        return View(await _repository.GetStaffRecordsAsync(search, page, academicRolesOnly: true));
+    }
+
+    [HttpGet]
     public async Task<IActionResult> Records(string? search, int page = 1)
     {
         search = string.IsNullOrWhiteSpace(search) ? null : search.Trim();

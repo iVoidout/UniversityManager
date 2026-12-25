@@ -57,6 +57,8 @@
             <td>@(student.IsLockedOut ? "Disabled" : "Enabled")</td>
             <td>
                 <div class="account-actions">
+                <a class="btn account-action account-action-neutral" asp-controller="Students"
+                   asp-action="EditRecord" asp-route-id="@student.StudentId">Student record</a>
                 @if (!student.HasAccount)
                 {
                     <form asp-action="CreateAccount" method="post">

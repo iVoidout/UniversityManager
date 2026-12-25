@@ -1,0 +1,59 @@
+@model UniversityApp.Models.SemesterManagementPage
+@{
+    ViewData["Title"] = "Semester management";
+}
+<div class="section-page-head theme-departments">
+    <span class="section-icon"><svg class="ui-icon"><use href="#i-layers" /></svg></span>
+    <div><div class="overline">Academic calendar</div><h1>Semester management</h1>
+        <p>Plan semesters and choose the current academic term.</p></div>
+</div>
+@if (TempData["SemesterSuccess"] is string success)
+{
+    <div class="alert alert-success" role="status">@success</div>
+}
+@if (TempData["SemesterError"] is string error)
+{
+    <div class="alert alert-danger" role="alert">@error</div>
+}
+<div class="d-flex justify-content-between align-items-center gap-2 mb-3">
+    <h2 class="h4 mb-0">Semesters</h2>
+    <a class="btn btn-primary" asp-action="Semester">Add semester</a>
+</div>
+<div class="card"><div class="table-responsive">
+    <table class="table align-middle mb-0">
+        <thead><tr><th>ID</th><th>Type</th><th>Start</th><th>End</th><th>Status</th><th></th></tr></thead>
+        <tbody>
+            @foreach (var semester in Model.Semesters)
+            {
+                <tr>
+                    <td>@semester.Id</td><td>@semester.Type</td>
+                    <td>@semester.Start.ToString("yyyy-MM-dd")</td><td>@semester.End.ToString("yyyy-MM-dd")</td>
+                    <td>
+                        @if (semester.IsCurrent) { <span class="badge bg-success">Current</span> }
+                        else if (semester.Start.Date > DateTime.Today) { <span class="badge bg-primary">Upcoming</span> }
+                        else if (semester.End.Date < DateTime.Today) { <span class="badge bg-secondary">Past</span> }
+                        else { <span class="badge bg-light text-dark">Not current</span> }
+                    </td>
+                    <td>
+                        <div class="d-flex flex-wrap gap-2 justify-content-end">
+                            <a class="btn btn-sm btn-outline-primary" asp-action="Semester" asp-route-id="@semester.Id">Edit</a>
+                            @if (!semester.IsCurrent)
+                            {
+                                <form asp-action="SetCurrentSemester" method="post">
+                                    <input type="hidden" name="id" value="@semester.Id" />
+                                    <button class="btn btn-sm btn-outline-secondary" type="submit">Set current</button>
+                                </form>
+                            }
+                        </div>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+@if (Model.Semesters.Count == 0)
+{
+    <div class="card-body text-muted">No semesters have been created.</div>
+}
+</div>
+<p class="text-muted mt-3">Setting a current semester changes the term used by student enrollment and academic planning.</p>

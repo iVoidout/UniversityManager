@@ -1,10 +1,177 @@
 using Microsoft.AspNetCore.Mvc;
 using UniversityApp.Models;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.Data.SqlClient;
+using UniversityApp.Data;
 namespace UniversityApp.Controllers;
 
 [Authorize(Roles = "Admin")]
 public class AdminPortalController : Controller
 {
+    private readonly UniversityRepository _repository;
+    public AdminPortalController(UniversityRepository repository) => _repository = repository;
+
     public IActionResult Index() => View(PortalPages.Create("Admin", "dashboard"));
+
+    [HttpGet]
+    public async Task<IActionResult> Semesters() => View(await _repository.GetSemesterManagementAsync());
+
+    [HttpGet]
+    public async Task<IActionResult> Semester(string? id)
+    {
+        if (id is not null && id.Trim().Length != 4) return BadRequest();
+        var form = id is null ? new SemesterForm { IsNew = true } : await _repository.GetSemesterFormAsync(id.Trim());
+        if (form is null) return NotFound();
+        form.Types = await _repository.GetSemesterTypesAsync();
+        return View(form);
+    }
+
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> Semester(SemesterForm form)
+    {
+        if (form.StartDate >= form.EndDate)
+            ModelState.AddModelError(nameof(form.EndDate), "End date must be after the start date.");
+        if (ModelState.IsValid)
+        {
+            try
+            {
+                await _repository.SaveSemesterAsync(form);
+                TempData["SemesterSuccess"] = form.IsNew ? "Semester created." : "Semester updated.";
+                return RedirectToAction(nameof(Semesters));
+            }
+            catch (SqlException ex)
+            {
+                ModelState.AddModelError("", ex.Number switch
+                {
+                    50120 => "Semester ID must contain four characters.",
+                    50121 => "End date must be after the start date.",
+                    50122 => "Select an existing semester type.",
+                    50123 or 2627 or 2601 => "This semester ID already exists.",
+                    50124 => "Semester not found.",
+                    _ => $"Semester could not be saved (SQL error {ex.Number})."
+                });
+            }
+        }
+        form.Types = await _repository.GetSemesterTypesAsync();
+        return View(form);
+    }
+
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> SetCurrentSemester(string id)
+    {
+        if (string.IsNullOrWhiteSpace(id) || id.Trim().Length != 4) return BadRequest();
+        try
+        {
+            await _repository.SetCurrentSemesterAsync(id.Trim());
+            TempData["SemesterSuccess"] = "Current semester updated.";
+        }
+        catch (SqlException ex)
+        {
+            TempData["SemesterError"] = ex.Number == 50124 ? "Semester not found."
+                : $"Current semester could not be updated (SQL error {ex.Number}).";
+        }
+        return RedirectToAction(nameof(Semesters));
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> Courses(string? search, int page = 1)
+    {
+        search = string.IsNullOrWhiteSpace(search) ? null : search.Trim();
+        if (search?.Length > 150) return BadRequest();
+        return View(await _repository.GetCourseCatalogAsync(search, page));
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> Course(int? id)
+    {
+        var form = id.HasValue ? await _repository.GetCourseAsync(id.Value) : new CourseEditForm();
+        if (form is null) return NotFound();
+        if (id.HasValue) form.PrerequisiteIds = await _repository.GetPrerequisiteIdsAsync(id.Value);
+        await LoadCourseOptionsAsync(form);
+        return View(form);
+    }
+
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> Course(CourseEditForm form)
+    {
+        if (string.IsNullOrWhiteSpace(form.Title))
+            ModelState.AddModelError(nameof(form.Title), "Course title is required.");
+        if (ModelState.IsValid)
+        {
+            try
+            {
+                await _repository.SaveCourseAsync(form);
+                TempData["CourseSuccess"] = form.CourseId.HasValue ? "Course updated." : "Course created.";
+                return RedirectToAction(nameof(Courses));
+            }
+            catch (SqlException ex)
+            {
+                ModelState.AddModelError("", ex.Number switch
+                {
+                    50101 => "Select an existing course type.",
+                    50102 => "Select an existing department.",
+                    50103 => "Course not found.",
+                    50100 => "Enter a course title and valid credits.",
+                    50104 => "Prerequisites must be different courses of the same type and department.",
+                    50105 => "Other courses use this course as a prerequisite. Their type and department must match.",
+                    50106 => "These prerequisites would create a cycle.",
+                    _ => "The course could not be saved."
+                });
+            }
+        }
+        await LoadCourseOptionsAsync(form);
+        return View(form);
+    }
+
+    private async Task LoadCourseOptionsAsync(CourseEditForm form)
+    {
+        form.Types = await _repository.GetCourseTypesAsync();
+        form.Departments = await _repository.GetDepartmentsAsync();
+        form.PrerequisiteOptions = await _repository.GetPrerequisiteOptionsAsync();
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> Curriculum(int? departmentId, string? search, int page = 1)
+    {
+        search = string.IsNullOrWhiteSpace(search) ? null : search.Trim();
+        if (search?.Length > 150) return BadRequest();
+        var model = await _repository.GetCurriculumAsync(departmentId, search, page);
+        model.Departments = await _repository.GetDepartmentsAsync();
+        return View(model);
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> DepartmentCurriculum(int? departmentId, string? search, int page = 1)
+    {
+        search = string.IsNullOrWhiteSpace(search) ? null : search.Trim();
+        if (search?.Length > 150) return BadRequest();
+        var model = await _repository.GetCurriculumAsync(departmentId, search, page, assignedOnly: true);
+        model.Departments = await _repository.GetDepartmentsAsync();
+        return View(model);
+    }
+
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> ChangeCurriculum(int departmentId, int courseId, bool? add, string? search, int page = 1)
+    {
+        if (!ModelState.IsValid || add is null) return BadRequest();
+        try
+        {
+            await _repository.ChangeCurriculumAsync(departmentId, courseId, add.Value);
+            TempData["CurriculumSuccess"] = add.Value ? "Course added to curriculum." : "Course removed from curriculum.";
+        }
+        catch (SqlException ex)
+        {
+            TempData["CurriculumError"] = ex.Number switch
+            {
+                50004 => "Department does not exist.",
+                50011 => "Course does not exist or is already assigned.",
+                50046 => "Course is not assigned to this department.",
+                50110 => "Course is already assigned to this department.",
+                50111 => "Course is not assigned to this department.",
+                2812 or 208 => "The curriculum database procedures are missing. Run Department Curriculum.sql.",
+                _ => $"The curriculum could not be updated (SQL error {ex.Number})."
+            };
+        }
+        return RedirectToAction(nameof(Curriculum), new { departmentId, search, page });
+    }
 }

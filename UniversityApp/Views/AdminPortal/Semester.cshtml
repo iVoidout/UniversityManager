@@ -1,0 +1,44 @@
+@model UniversityApp.Models.SemesterForm
+@{
+    ViewData["Title"] = Model.IsNew ? "Add semester" : "Edit semester";
+}
+<div class="section-page-head theme-departments">
+    <span class="section-icon"><svg class="ui-icon"><use href="#i-layers" /></svg></span>
+    <div><div class="overline">Semester management</div><h1>@ViewData["Title"]</h1></div>
+</div>
+<div class="card"><div class="card-body">
+    <form asp-action="Semester" method="post">
+        <input asp-for="IsNew" type="hidden" />
+        <div asp-validation-summary="All" class="text-danger"></div>
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label asp-for="SemesterId" class="form-label"></label>
+                <input asp-for="SemesterId" class="form-control" maxlength="4" readonly="@(!Model.IsNew)" />
+                <div class="form-text">Use a unique four character ID.</div>
+                <span asp-validation-for="SemesterId" class="text-danger"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="TypeId" class="form-label"></label>
+                <select asp-for="TypeId" class="form-select">
+                    <option value="">Select type</option>
+                    @foreach (var type in Model.Types) { <option value="@type.Id">@type.Name</option> }
+                </select>
+                <span asp-validation-for="TypeId" class="text-danger"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="StartDate" class="form-label"></label>
+                <input asp-for="StartDate" type="date" class="form-control" />
+                <span asp-validation-for="StartDate" class="text-danger"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="EndDate" class="form-label"></label>
+                <input asp-for="EndDate" type="date" class="form-control" />
+                <span asp-validation-for="EndDate" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="d-flex gap-2 mt-4">
+            <button class="btn btn-primary" type="submit">Save semester</button>
+            <a class="btn btn-outline-secondary" asp-action="Semesters">Cancel</a>
+        </div>
+    </form>
+</div></div>

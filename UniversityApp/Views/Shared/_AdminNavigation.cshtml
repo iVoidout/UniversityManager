@@ -1,8 +1,38 @@
 @{
     var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString();
+    var area = currentController switch
+    {
+        "AdminPortal" when currentAction is "Semesters" or "Semester" or "SetCurrentSemester" => "calendar",
+        "AdminPortal" when currentAction is "Courses" or "Course" or "Curriculum" or "DepartmentCurriculum" => "catalog",
+        "AdminPortal" => null,
+        "OfferingPlanning" => "courses",
+        _ => UniversityApp.Models.AdminAreas.All.FirstOrDefault(a => a.Tools.Any(t => t.Controller == currentController))?.Slug
+    };
+    var currentArea = UniversityApp.Models.AdminAreas.All.FirstOrDefault(a => a.Slug == area);
+    var activeTool = currentArea?.Tools.FirstOrDefault(t => t.Controller == currentController && t.Action == currentAction)
+        ?? (currentController switch
+        {
+            "AdminPortal" when currentAction == "Course" => currentArea?.Tools.FirstOrDefault(t => t.Action == "Courses"),
+            "OfferingPlanning" when currentAction == "Create" => currentArea?.Tools.FirstOrDefault(t => t.Controller == "CourseOfferings"),
+            "OfferingPlanning" => currentArea?.Tools.FirstOrDefault(t => t.Controller == "OfferingPlanning"),
+            _ => currentArea?.Tools.FirstOrDefault(t => t.Controller == currentController)
+        });
 }
-<a class="side-link @(currentController == "AdminPortal" ? "active" : "")"
+<a class="side-link @(currentController == "AdminPortal" && currentAction == "Index" ? "active" : "")"
    asp-controller="AdminPortal" asp-action="Index">
     <svg class="ui-icon" aria-hidden="true"><use href="#i-grid" /></svg>
     Dashboard
 </a>
+@if (currentArea is not null)
+{
+    <span class="nav-heading">@currentArea.Title</span>
+    @foreach (var tool in currentArea.Tools)
+    {
+        <a class="side-link @(tool == activeTool ? "active" : "")"
+           asp-controller="@tool.Controller" asp-action="@tool.Action">
+            <svg class="ui-icon" aria-hidden="true"><use href="#i-@currentArea.Icon" /></svg>
+            @tool.Title
+        </a>
+    }
+}
