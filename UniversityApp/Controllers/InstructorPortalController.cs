@@ -36,7 +36,12 @@ public class InstructorPortalController : Controller
 
         if (user?.StaffId is not int staffId)
             return Forbid();
-
+        
+        if (page is "information" or "dashboard")
+        {
+            model.Information =
+                await _repository.GetStaffInformationAsync(staffId);
+        }
         try
         {
             // Load only this instructor's teaching assignments.
@@ -91,7 +96,7 @@ public class InstructorPortalController : Controller
 
         if (user?.StaffId is not int instructorId)
             return Forbid();
-
+        
         if (form.Grade is decimal grade &&
             decimal.Round(grade, 2) != grade)
         {
