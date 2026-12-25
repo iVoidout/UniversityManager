@@ -15,6 +15,7 @@ public class PortalPage
     public StudentEnrollmentsViewModel? StudentEnrollments { get; set; }
     public InstructorWorkspace? Teaching { get; set; }
     public PortalInformation? Information { get; set; }
+    public string? StudentDataError { get; set; }
 }
 
 public record PortalInformation(string Name, string Identifier, string Department, string? Status);

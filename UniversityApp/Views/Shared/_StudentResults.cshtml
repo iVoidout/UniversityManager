@@ -1,29 +1,63 @@
 @model UniversityApp.Models.PortalPage
-@if (Model.AcademicResults is not { } results)
+@if (Model.AcademicResults is { } results)
 {
-    <div class="card"><div class="card-body text-muted">Personal academic results have not been connected.</div></div>
-}
-else
-{
-    @if (results.Progress is { } progress)
+    @if (Model.Page == "transcript")
     {
-        <div class="card mb-4"><div class="card-body">
-            <h2 class="h4">Graduation progress</h2>
-            <p class="mb-0">@progress.Earned earned credits · @(progress.Required?.ToString() ?? "Unspecified") required</p>
-            <p class="text-muted mb-0">@progress.Status</p>
+        @if (results.Progress is { } progress)
+        {
+            <div class="card mb-4"><div class="card-body">
+                <h2 class="h4">Graduation progress</h2>
+                <p class="mb-0">@progress.Earned earned credits · @(progress.Required?.ToString() ?? "Unspecified") required</p>
+                <p class="text-muted mb-0">@progress.Status</p>
+            </div></div>
+        }
+        @foreach (var semester in results.Grades.GroupBy(g => g.Semester).OrderBy(g => g.Key))
+        {
+            var graded = semester.Where(g => g.Grade.HasValue).ToList();
+            <div class="card mb-4"><div class="card-body">
+                <h2 class="h4">Semester @semester.Key</h2>
+                @if (graded.Count > 0)
+                {
+                    <p class="text-muted">Average grade: @graded.Average(g => g.Grade!.Value).ToString("0.00") / 20</p>
+                }
+                <div class="table-responsive"><table class="table align-middle">
+                    <thead><tr><th>Course</th><th>Credits</th><th>Attempt</th><th>Grade</th><th>Result</th></tr></thead>
+                    <tbody>
+                        @foreach (var grade in semester)
+                        {
+                            <tr><td>@grade.Course</td><td>@grade.Credits</td><td>@grade.Attempt</td>
+                                <td>@(grade.Grade?.ToString("0.00") ?? "Not graded")</td><td>@grade.Result</td></tr>
+                        }
+                    </tbody>
+                </table></div>
+            </div></div>
+        }
+        @if (results.Grades.Count == 0)
+        {
+            <div class="card"><div class="card-body text-muted">No academic history recorded yet.</div></div>
+        }
+    }
+    else
+    {
+        <div class="card"><div class="card-body">
+            <h2 class="h4">Course grades</h2>
+            @if (!results.Grades.Any(g => g.Grade.HasValue))
+            {
+                <p class="text-muted mb-0">No grades recorded yet.</p>
+            }
+            else
+            {
+                <div class="table-responsive"><table class="table align-middle">
+                    <thead><tr><th>Semester</th><th>Course</th><th>Credits</th><th>Attempt</th><th>Grade</th><th>Result</th></tr></thead>
+                    <tbody>
+                        @foreach (var grade in results.Grades.Where(g => g.Grade.HasValue).OrderByDescending(g => g.Semester))
+                        {
+                            <tr><td>@grade.Semester</td><td>@grade.Course</td><td>@grade.Credits</td>
+                                <td>@grade.Attempt</td><td>@grade.Grade?.ToString("0.00") / 20</td><td>@grade.Result</td></tr>
+                        }
+                    </tbody>
+                </table></div>
+            }
         </div></div>
     }
-    <div class="card"><div class="card-body">
-        <h2 class="h4">Course results</h2>
-        <div class="table-responsive"><table class="table align-middle mb-0">
-            <thead><tr><th>Semester</th><th>Course</th><th>Credits</th><th>Attempt</th><th>Grade</th><th>Result</th></tr></thead>
-            <tbody>
-                @foreach (var grade in results.Grades)
-                {
-                    <tr><td>@grade.Semester</td><td>@grade.Course</td><td>@grade.Credits</td>
-                        <td>@grade.Attempt</td><td>@(grade.Grade?.ToString("0.00") ?? "—")</td><td>@grade.Result</td></tr>
-                }
-            </tbody>
-        </table></div>
-    </div></div>
 }
