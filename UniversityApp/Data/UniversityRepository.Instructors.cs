@@ -87,4 +87,107 @@ public partial class UniversityRepository
         await command.ExecuteNonQueryAsync();
         return true;
     }
+
+    public async Task<bool> SaveInstructorGradeAsync(
+    int instructorId,
+    GradeForm form)
+    {
+        await using var connection = new SqlConnection(_connectionString);
+        await connection.OpenAsync();
+
+        await using var transaction =
+            connection.BeginTransaction(IsolationLevel.Serializable);
+
+        // Verify BOTH:
+        // 1. The enrollment belongs to the selected offering.
+        // 2. The offering belongs to this instructor.
+        await using var check = new SqlCommand("""
+            SELECT COUNT(*)
+            FROM Course_Offerings co
+            INNER JOIN Enrollments e
+                ON e.offering_id = co.offering_id
+            WHERE co.offering_id = @offering
+            AND co.staff_id = @instructor
+            AND e.enrollment_id = @enrollment
+            """, connection, transaction);
+
+        check.Parameters.Add("@offering", SqlDbType.Char, 11)
+            .Value = form.OfferingId!;
+
+        check.Parameters.Add("@instructor", SqlDbType.Int)
+            .Value = instructorId;
+
+        check.Parameters.Add("@enrollment", SqlDbType.Int)
+            .Value = form.EnrollmentId!.Value;
+
+        var exists = Convert.ToInt32(
+            await check.ExecuteScalarAsync());
+
+        if (exists == 0)
+        {
+            await transaction.RollbackAsync();
+            return false;
+        }
+
+        // Ownership verified. Save the grade using the existing procedure.
+        await using var command = new SqlCommand(
+            "pr_Grade_Add",
+            connection,
+            transaction);
+
+        command.CommandType = CommandType.StoredProcedure;
+
+        command.Parameters.Add("@enrollment_id", SqlDbType.Int)
+            .Value = form.EnrollmentId.Value;
+
+        var gradeParameter = command.Parameters.Add(
+            "@grade",
+            SqlDbType.Decimal);
+
+        gradeParameter.Precision = 4;
+        gradeParameter.Scale = 2;
+        gradeParameter.Value = form.Grade!.Value;
+
+        await command.ExecuteNonQueryAsync();
+
+        await transaction.CommitAsync();
+
+        return true;
+    }
+
+    public async Task<PortalInformation?> GetStaffInformationAsync(int staffId)
+    {
+        const string query = """
+            SELECT
+                CONCAT(s.first_name, ' ', s.last_name) AS full_name,
+                s.staff_id,
+                d.department_name,
+                r.role_title
+            FROM Staff s
+            INNER JOIN Departments d
+                ON d.department_id = s.department_id
+            INNER JOIN Staff_Roles r
+                ON r.role_id = s.role_id
+            WHERE s.staff_id = @staff_id;
+            """;
+
+        await using var connection = new SqlConnection(_connectionString);
+        await using var command = new SqlCommand(query, connection);
+
+        command.Parameters.Add("@staff_id", SqlDbType.Int).Value = staffId;
+
+        await connection.OpenAsync();
+
+        await using var reader = await command.ExecuteReaderAsync();
+
+        if (!await reader.ReadAsync())
+            return null;
+
+        return new PortalInformation(
+            reader["full_name"].ToString() ?? "",
+            reader["staff_id"].ToString() ?? "",
+            reader["department_name"].ToString() ?? "",
+            reader["role_title"].ToString()
+        );
+    }
 }
