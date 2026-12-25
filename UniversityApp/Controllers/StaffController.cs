@@ -20,6 +20,34 @@ public class StaffController : Controller
     }
 
     [HttpGet]
+    public async Task<IActionResult> Accounts(string? search)
+    {
+        var staffRecords = await _repository.GetStaffAccountsAsync(search);
+
+        foreach (var staff in staffRecords)
+        {
+            var user = await _userManager.FindByNameAsync(
+                staff.StaffId.ToString());
+
+            if (user == null || user.StaffId != staff.StaffId)
+            {
+                continue;
+            }
+
+            staff.HasAccount = true;
+
+            var roles = await _userManager.GetRolesAsync(user);
+
+            staff.HasAdminRole = roles.Contains("Admin");
+            staff.HasInstructorRole = roles.Contains("Instructor");
+
+            staff.IsLockedOut = await _userManager.IsLockedOutAsync(user);
+        }
+
+        return View(staffRecords);
+    }
+
+    [HttpGet]
     public async Task<IActionResult> Records(string? search, int page = 1)
     {
         search = string.IsNullOrWhiteSpace(search) ? null : search.Trim();
@@ -213,7 +241,236 @@ public class StaffController : Controller
         await LoadOptionsAsync(form);
         return View(form);
     }
+    
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> CreateAccount(int staffId)
+    {
+        var staff = await _repository.GetStaffRecordAsync(staffId);
 
+        if (staff == null)
+        {
+            TempData["Error"] = "Staff member not found.";
+            return RedirectToAction(nameof(Accounts));
+        }
+
+        if (string.IsNullOrWhiteSpace(staff.NationalId))
+        {
+            TempData["Error"] = "Staff member has no National ID.";
+            return RedirectToAction(nameof(Accounts));
+        }
+
+        var existingUser = await _userManager.FindByNameAsync(
+            staffId.ToString());
+
+        if (existingUser != null)
+        {
+            TempData["Error"] = existingUser.StaffId == staffId
+                ? "An account already exists for this staff member."
+                : "An account with this username already exists.";
+
+            return RedirectToAction(nameof(Accounts));
+        }
+
+        var user = new ApplicationUser
+        {
+            UserName = staffId.ToString(),
+            StaffId = staffId
+        };
+
+        var createResult = await _userManager.CreateAsync(
+            user,
+            staff.NationalId.Trim());
+
+        if (!createResult.Succeeded)
+        {
+            TempData["Error"] = string.Join(
+                "; ",
+                createResult.Errors.Select(e => e.Description));
+
+            return RedirectToAction(nameof(Accounts));
+        }
+
+        var desiredRoles = new List<string>();
+
+        if (staff.RoleId is 2 or 3)
+            desiredRoles.Add("Admin");
+
+        if (staff.RoleId == 1 || staff.IsInstructor)
+            desiredRoles.Add("Instructor");
+
+        foreach (var role in desiredRoles)
+        {
+            var roleResult = await _userManager.AddToRoleAsync(user, role);
+
+            if (!roleResult.Succeeded)
+            {
+                await _userManager.DeleteAsync(user);
+
+                TempData["Error"] =
+                    "Account creation failed during role assignment: " +
+                    string.Join(
+                        "; ",
+                        roleResult.Errors.Select(e => e.Description));
+
+                return RedirectToAction(nameof(Accounts));
+            }
+        }
+
+        TempData["Success"] =
+            $"Account created successfully for staff member {staffId}.";
+
+        return RedirectToAction(nameof(Accounts));
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> RepairRole(int staffId)
+    {
+        var staff = await _repository.GetStaffRecordAsync(staffId);
+
+        if (staff == null)
+        {
+            TempData["Error"] = "Staff member not found.";
+            return RedirectToAction(nameof(Accounts));
+        }
+
+        var user = await _userManager.FindByNameAsync(
+            staffId.ToString());
+
+        if (user == null || user.StaffId != staffId)
+        {
+            TempData["Error"] =
+                "Staff account not found or incorrectly linked. Create the account first.";
+
+            return RedirectToAction(nameof(Accounts));
+        }
+
+        var currentRoles = await _userManager.GetRolesAsync(user);
+
+        var desiredRoles = new HashSet<string>();
+
+        if (staff.RoleId is 2 or 3)
+            desiredRoles.Add("Admin");
+
+        if (staff.IsInstructor)
+            desiredRoles.Add("Instructor");
+
+        foreach (var role in new[] { "Admin", "Instructor" })
+        {
+            bool currentlyHasRole = currentRoles.Contains(role);
+            bool shouldHaveRole = desiredRoles.Contains(role);
+
+            if (currentlyHasRole && !shouldHaveRole)
+            {
+                var result = await _userManager.RemoveFromRoleAsync(user, role);
+
+                if (!result.Succeeded)
+                {
+                    TempData["Error"] = string.Join(
+                        "; ",
+                        result.Errors.Select(e => e.Description));
+
+                    return RedirectToAction(nameof(Accounts));
+                }
+            }
+            else if (!currentlyHasRole && shouldHaveRole)
+            {
+                var result = await _userManager.AddToRoleAsync(user, role);
+
+                if (!result.Succeeded)
+                {
+                    TempData["Error"] = string.Join(
+                        "; ",
+                        result.Errors.Select(e => e.Description));
+
+                    return RedirectToAction(nameof(Accounts));
+                }
+            }
+        }
+
+        TempData["Success"] =
+            $"Identity roles repaired for staff member {staffId}.";
+
+        return RedirectToAction(nameof(Accounts));
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> ResetPassword(int staffId)
+    {
+        var staff = await _repository.GetStaffRecordAsync(staffId);
+
+        if (staff == null || string.IsNullOrWhiteSpace(staff.NationalId))
+        {
+            TempData["Error"] =
+                "Staff member not found or has no National ID.";
+
+            return RedirectToAction(nameof(Accounts));
+        }
+
+        var user = await _userManager.FindByNameAsync(
+            staffId.ToString());
+
+        if (user == null || user.StaffId != staffId)
+        {
+            TempData["Error"] =
+                "Staff account not found or incorrectly linked.";
+
+            return RedirectToAction(nameof(Accounts));
+        }
+
+        var token = await _userManager.GeneratePasswordResetTokenAsync(user);
+
+        var result = await _userManager.ResetPasswordAsync(
+            user,
+            token,
+            staff.NationalId.Trim());
+
+        if (!result.Succeeded)
+        {
+            TempData["Error"] = string.Join(
+                "; ",
+                result.Errors.Select(e => e.Description));
+
+            return RedirectToAction(nameof(Accounts));
+        }
+
+        TempData["Success"] =
+            $"Password reset for staff member {staffId}.";
+
+        return RedirectToAction(nameof(Accounts));
+    }
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> SetAccountStatus(
+        int staffId,
+        bool disable)
+    {
+        var user = await _userManager.FindByNameAsync(
+            staffId.ToString());
+
+        if (user == null || user.StaffId != staffId)
+        {
+            TempData["Error"] =
+                "Staff account not found or incorrectly linked.";
+
+            return RedirectToAction(nameof(Accounts));
+        }
+
+        user.LockoutEnabled = true;
+
+        var result = await _userManager.SetLockoutEndDateAsync(
+            user,
+            disable ? DateTimeOffset.MaxValue : null);
+
+        TempData[result.Succeeded ? "Success" : "Error"] =
+            result.Succeeded
+                ? (disable ? "Account disabled." : "Account enabled.")
+                : "Could not update account status.";
+
+        return RedirectToAction(nameof(Accounts));
+    }
     private async Task<string?> SyncStaffIdentityRolesAsync(StaffEditForm form)
     {
         var user = await _userManager.FindByNameAsync(form.StaffId.ToString());

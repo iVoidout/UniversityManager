@@ -85,4 +85,61 @@ public partial class UniversityRepository
         await connection.OpenAsync();
         await command.ExecuteNonQueryAsync();
     }
+
+    public async Task<List<StaffAccountViewModel>> GetStaffAccountsAsync(
+    string? search)
+    {
+        const string query = """
+            SELECT
+                s.staff_id,
+                s.first_name,
+                s.last_name,
+                s.national_id,
+                d.department_name,
+                r.role_title,
+                CASE WHEN i.staff_id IS NOT NULL THEN 1 ELSE 0 END AS is_instructor
+            FROM Staff s
+            INNER JOIN Departments d
+                ON d.department_id = s.department_id
+            INNER JOIN Staff_Roles r
+                ON r.role_id = s.role_id
+            LEFT JOIN Instructors i
+                ON i.staff_id = s.staff_id
+            WHERE
+                (@search IS NULL
+                OR CHARINDEX(@search, CONVERT(varchar(12), s.staff_id)) > 0
+                OR CHARINDEX(@search, s.national_id) > 0
+                OR CHARINDEX(@search,
+                    CONCAT(s.first_name, ' ', s.last_name)) > 0)
+            ORDER BY s.staff_id;
+            """;
+
+        var records = new List<StaffAccountViewModel>();
+
+        await using var connection = new SqlConnection(_connectionString);
+        await using var command = new SqlCommand(query, connection);
+
+        command.Parameters.Add("@search", SqlDbType.VarChar, 100)
+            .Value = (object?)search ?? DBNull.Value;
+
+        await connection.OpenAsync();
+
+        await using var reader = await command.ExecuteReaderAsync();
+
+        while (await reader.ReadAsync())
+        {
+            records.Add(new StaffAccountViewModel
+            {
+                StaffId = reader.GetInt32(0),
+                FirstName = reader.GetString(1),
+                LastName = reader.GetString(2),
+                NationalId = reader.GetString(3).Trim(),
+                Department = reader.GetString(4),
+                StaffRole = reader.GetString(5),
+                IsInstructor = reader.GetInt32(6) == 1
+            });
+        }
+
+        return records;
+    }
 }

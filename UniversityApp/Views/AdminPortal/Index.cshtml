@@ -22,7 +22,7 @@
             <div class="admin-area-links">
                 @foreach (var tool in area.Tools)
                 {
-                    <a asp-controller="@tool.Controller" asp-action="@tool.Action">
+                    <a asp-controller="@tool.Controller" asp-action="@(tool.Controller == "Staff" && tool.Action == "Directory" ? "Accounts" : tool.Action)">
                         <span><strong>@tool.Title</strong><small>@tool.Description</small></span>
                         <svg class="ui-icon" aria-hidden="true"><use href="#i-arrow" /></svg>
                     </a>

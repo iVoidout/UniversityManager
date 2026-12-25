@@ -14,6 +14,7 @@
         ?? (currentController switch
         {
             "AdminPortal" when currentAction == "Course" => currentArea?.Tools.FirstOrDefault(t => t.Action == "Courses"),
+            "Staff" when currentAction == "Accounts" => currentArea?.Tools.FirstOrDefault(t => t.Action == "Directory"),
             "OfferingPlanning" when currentAction == "Create" => currentArea?.Tools.FirstOrDefault(t => t.Controller == "CourseOfferings"),
             "OfferingPlanning" => currentArea?.Tools.FirstOrDefault(t => t.Controller == "OfferingPlanning"),
             _ => currentArea?.Tools.FirstOrDefault(t => t.Controller == currentController)
@@ -30,7 +31,7 @@
     @foreach (var tool in currentArea.Tools)
     {
         <a class="side-link @(tool == activeTool ? "active" : "")"
-           asp-controller="@tool.Controller" asp-action="@tool.Action">
+           asp-controller="@tool.Controller" asp-action="@(tool.Controller == "Staff" && tool.Action == "Directory" ? "Accounts" : tool.Action)">
             <svg class="ui-icon" aria-hidden="true"><use href="#i-@currentArea.Icon" /></svg>
             @tool.Title
         </a>
