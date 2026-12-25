@@ -16,6 +16,7 @@ public class PortalPage
     public InstructorWorkspace? Teaching { get; set; }
     public PortalInformation? Information { get; set; }
     public string? StudentDataError { get; set; }
+    public EnrollmentPlanner? Planner { get; set; }
 }
 
 public record PortalInformation(string Name, string Identifier, string Department, string? Status);

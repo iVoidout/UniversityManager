@@ -18,28 +18,50 @@ BEGIN
 END
 GO
 
+-- Align existing windows with the enrollment end.
+UPDATE dbo.Enrollment_Windows
+SET withdrawal_deadline_utc = enrollment_end_utc
+WHERE withdrawal_deadline_utc <> enrollment_end_utc;
+GO
+
 CREATE OR ALTER PROCEDURE dbo.pr_EnrollmentWindow_Save
-    @department_id INT,
+    @department_id INT = NULL,
     @semester_id CHAR(4),
     @start_utc DATETIME2(0),
-    @end_utc DATETIME2(0),
-    @withdrawal_utc DATETIME2(0)
+    @end_utc DATETIME2(0)
 AS
 BEGIN
     SET NOCOUNT ON;
     SET XACT_ABORT ON;
-    IF @start_utc >= @end_utc OR @end_utc > @withdrawal_utc
+    IF @start_utc IS NULL OR @end_utc IS NULL OR @start_utc >= @end_utc
         THROW 50050, 'Invalid enrollment window dates.', 1;
-    BEGIN TRANSACTION;
-    UPDATE dbo.Enrollment_Windows WITH (UPDLOCK, HOLDLOCK)
-    SET enrollment_start_utc = @start_utc, enrollment_end_utc = @end_utc,
-        withdrawal_deadline_utc = @withdrawal_utc
-    WHERE department_id = @department_id AND semester_id = @semester_id;
-    IF @@ROWCOUNT = 0
+    IF @department_id IS NOT NULL AND NOT EXISTS (
+        SELECT 1 FROM dbo.Departments WHERE department_id = @department_id)
+        THROW 50051, 'Department does not exist.', 1;
+    IF NOT EXISTS (SELECT 1 FROM dbo.Semesters WHERE semester_id = @semester_id)
+        THROW 50052, 'Semester does not exist.', 1;
+    BEGIN TRY
+        BEGIN TRANSACTION;
+        UPDATE w WITH (UPDLOCK, HOLDLOCK)
+        SET enrollment_start_utc = @start_utc, enrollment_end_utc = @end_utc,
+            withdrawal_deadline_utc = @end_utc
+        FROM dbo.Enrollment_Windows w
+        WHERE (@department_id IS NULL OR w.department_id = @department_id)
+          AND w.semester_id = @semester_id;
         INSERT dbo.Enrollment_Windows
             (department_id, semester_id, enrollment_start_utc, enrollment_end_utc, withdrawal_deadline_utc)
-        VALUES (@department_id, @semester_id, @start_utc, @end_utc, @withdrawal_utc);
-    COMMIT TRANSACTION;
+        SELECT d.department_id, @semester_id, @start_utc, @end_utc, @end_utc
+        FROM dbo.Departments d
+        WHERE (@department_id IS NULL OR d.department_id = @department_id)
+          AND NOT EXISTS (
+              SELECT 1 FROM dbo.Enrollment_Windows w WITH (UPDLOCK, HOLDLOCK)
+              WHERE w.department_id = d.department_id AND w.semester_id = @semester_id);
+        COMMIT TRANSACTION;
+    END TRY
+    BEGIN CATCH
+        IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION;
+        THROW;
+    END CATCH
 END
 GO
 
@@ -170,7 +192,7 @@ BEGIN
                 ON w.department_id = s.department_id AND w.semester_id = co.semester_id
             WHERE e.enrollment_id = @enrollment_id
               AND SYSUTCDATETIME() >= w.enrollment_start_utc
-              AND SYSUTCDATETIME() < w.withdrawal_deadline_utc
+              AND SYSUTCDATETIME() < w.enrollment_end_utc
         )
             THROW 50049, 'Withdrawal is outside the department withdrawal window.', 1;
 

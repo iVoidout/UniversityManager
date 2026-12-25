@@ -13,7 +13,7 @@ public partial class UniversityRepository
         await using var connection = new SqlConnection(_connectionString);
         const string query = """
             SELECT w.department_id, d.department_name, w.semester_id,
-                   w.enrollment_start_utc, w.enrollment_end_utc, w.withdrawal_deadline_utc
+                   w.enrollment_start_utc, w.enrollment_end_utc
             FROM Enrollment_Windows w
             INNER JOIN Departments d ON d.department_id = w.department_id
             WHERE (@student IS NULL OR EXISTS (
@@ -32,8 +32,7 @@ public partial class UniversityRepository
             {
                 DepartmentId = reader.GetInt32(0), DepartmentName = reader.GetString(1),
                 SemesterId = reader.GetString(2).Trim(),
-                StartUtc = reader.GetDateTime(3), EndUtc = reader.GetDateTime(4),
-                WithdrawalUtc = reader.GetDateTime(5)
+                StartUtc = reader.GetDateTime(3), EndUtc = reader.GetDateTime(4)
             });
         }
         return windows;
@@ -44,11 +43,11 @@ public partial class UniversityRepository
         await using var connection = new SqlConnection(_connectionString);
         await using var command = new SqlCommand("pr_EnrollmentWindow_Save", connection);
         command.CommandType = CommandType.StoredProcedure;
-        command.Parameters.Add("@department_id", SqlDbType.Int).Value = page.DepartmentId!.Value;
+        command.Parameters.Add("@department_id", SqlDbType.Int).Value =
+            page.DepartmentId == 0 ? DBNull.Value : (object)page.DepartmentId!.Value;
         command.Parameters.Add("@semester_id", SqlDbType.Char, 4).Value = page.SemesterId!;
         command.Parameters.Add("@start_utc", SqlDbType.DateTime2).Value = page.StartUtc!.Value;
         command.Parameters.Add("@end_utc", SqlDbType.DateTime2).Value = page.EndUtc!.Value;
-        command.Parameters.Add("@withdrawal_utc", SqlDbType.DateTime2).Value = page.WithdrawalUtc!.Value;
         await connection.OpenAsync();
         await command.ExecuteNonQueryAsync();
     }

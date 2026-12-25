@@ -75,103 +75,42 @@ else if (Model.Page == "information" && Model.Information is not null)
 {
     <partial name="_PortalInformation" model="Model" />
 }
-else if (Model.Page is "enrollments" or "enrollment" && Model.StudentEnrollments is { } workspace && Model.StudentDataError is null)
+else if (Model.Page == "enrollment" && Model.Planner is { } planner && Model.StudentDataError is null)
 {
-    <div class="card mb-4"><div class="card-body">
-        <form asp-action="Index" method="get" class="row g-2 align-items-end">
-            <input type="hidden" name="page" value="@Model.Page" />
-            <div class="col-md-5">
-                <label for="semesterId" class="form-label">Semester</label>
-                <select id="semesterId" name="semesterId" class="form-select">
-                    @foreach (var semester in workspace.Semesters)
-                    {
-                        <option value="@semester.SemesterId.Trim()" selected="@(semester.SemesterId.Trim() == workspace.SelectedSemesterId)">@semester.SemesterId.Trim() @(semester.IsCurrent ? "(Current)" : "")</option>
-                    }
-                </select>
-            </div>
-            <div class="col-auto"><button class="btn btn-outline-primary" type="submit">View semester</button></div>
-        </form>
-        @if (workspace.Window is { } window)
+    <partial name="_EnrollmentPlanner" model="planner" />
+}
+else if (Model.Page == "enrollments" && Model.StudentEnrollments is { } workspace && Model.StudentDataError is null)
+{
+    <div class="card"><div class="card-body">
+        <h2 class="h4">Current semester · @workspace.SelectedSemesterId</h2>
+        @if (workspace.Enrollments.Count == 0)
         {
-            <p class="text-muted mt-3 mb-0">Enrollment: @window.Status · Opens @window.StartUtc.ToString("u") · Closes @window.EndUtc.ToString("u") · Withdrawal deadline @window.WithdrawalUtc.ToString("u")</p>
+            <p class="text-muted mb-0">No enrollments for this semester.</p>
         }
         else
         {
-            <p class="text-muted mt-3 mb-0">No enrollment window is set for this semester.</p>
+            <div class="table-responsive"><table class="table align-middle">
+                <thead><tr><th>Course</th><th>Instructor</th><th>Day</th><th>Time</th><th>Room</th><th>Status</th><th></th></tr></thead>
+                <tbody>
+                    @foreach (var entry in workspace.Enrollments)
+                    {
+                        <tr><td>@entry.Course</td><td>@entry.Instructor</td><td>@entry.Day</td>
+                            <td>@entry.StartingTime – @entry.EndingTime</td><td>@entry.Classroom</td><td>Enrolled</td>
+                            <td>
+                                @if (workspace.Window?.Status == "Open")
+                                {
+                                    <form asp-action="Withdraw" method="post">
+                                        <input type="hidden" name="offeringId" value="@entry.OfferingId" />
+                                        <button class="btn btn-sm btn-outline-danger" type="submit">Withdraw</button>
+                                    </form>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table></div>
         }
     </div></div>
-    @if (Model.Page == "enrollments")
-    {
-        <div class="card"><div class="card-body">
-            <h2 class="h4">Enrolled courses</h2>
-            @if (workspace.Enrollments.Count == 0)
-            {
-                <p class="text-muted mb-0">No enrollments for this semester.</p>
-            }
-            else
-            {
-                <div class="table-responsive"><table class="table align-middle">
-                    <thead><tr><th>Course</th><th>Instructor</th><th>Day</th><th>Time</th><th>Room</th><th>Status</th><th></th></tr></thead>
-                    <tbody>
-                        @foreach (var entry in workspace.Enrollments)
-                        {
-                            <tr><td>@entry.Course</td><td>@entry.Instructor</td><td>@entry.Day</td>
-                                <td>@entry.StartingTime – @entry.EndingTime</td><td>@entry.Classroom</td><td>Enrolled</td>
-                                <td>
-                                    @if (workspace.Window is { } withdrawalWindow && DateTime.UtcNow >= withdrawalWindow.StartUtc && DateTime.UtcNow < withdrawalWindow.WithdrawalUtc)
-                                    {
-                                        <form asp-action="Withdraw" method="post">
-                                            <input type="hidden" name="offeringId" value="@entry.OfferingId" />
-                                            <input type="hidden" name="semesterId" value="@workspace.SelectedSemesterId" />
-                                            <button class="btn btn-sm btn-outline-danger" type="submit">Withdraw</button>
-                                        </form>
-                                    }
-                                </td>
-                            </tr>
-                        }
-                    </tbody>
-                </table></div>
-            }
-        </div></div>
-    }
-    else
-    {
-        <div class="card"><div class="card-body">
-            <h2 class="h4">Available offerings</h2>
-            @if (Model.Catalog.Count == 0)
-            {
-                <p class="text-muted mb-0">No offerings are available for your department this semester.</p>
-            }
-            else
-            {
-                <div class="table-responsive"><table class="table align-middle">
-                    <thead><tr><th>Course</th><th>Offering</th><th>Instructor</th><th>Credits</th><th></th></tr></thead>
-                    <tbody>
-                        @foreach (var offering in Model.Catalog)
-                        {
-                            var enrolled = workspace.Enrollments.Any(e => e.OfferingId.Trim() == offering.OfferingId);
-                            <tr><td>@offering.Course</td><td>@offering.OfferingId</td><td>@offering.Instructor</td><td>@offering.Credits</td>
-                                <td>
-                                    @if (enrolled)
-                                    {
-                                        <span class="badge bg-success">Enrolled</span>
-                                    }
-                                    else
-                                    {
-                                        <form asp-action="Enroll" method="post">
-                                            <input type="hidden" name="offeringId" value="@offering.OfferingId" />
-                                            <input type="hidden" name="semesterId" value="@workspace.SelectedSemesterId" />
-                                            <button class="btn btn-sm btn-primary" type="submit" disabled="@(workspace.Window?.Status != "Open")">Enroll</button>
-                                        </form>
-                                    }
-                                </td>
-                            </tr>
-                        }
-                    </tbody>
-                </table></div>
-            }
-        </div></div>
-    }
 }
 else if (Model.Page is "grades" or "transcript" && Model.AcademicResults is not null && Model.StudentDataError is null)
 {

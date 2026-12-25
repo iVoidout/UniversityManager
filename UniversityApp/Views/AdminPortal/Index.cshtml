@@ -1,27 +1,33 @@
 @model UniversityApp.Models.PortalPage
 @{
     Layout = "_Layout";
+    ViewData["Title"] = "Admin dashboard";
 }
-<section class="overview-hero">
-    <div class="hero-copy"><div class="eyebrow"><span></span> Administration</div>
-        <h1>Management dashboard</h1><p>Manage university records, offerings and academic operations.</p></div>
-</section>
-<div class="section-area">
-    <div class="section-heading"><h2>Academic management</h2></div>
-    <div class="section-grid">
-        @foreach (var tool in Model.Tools)
-        {
-            if (tool.Controller is not null)
-            {
-                <a class="section-card theme-administration" asp-controller="@tool.Controller" asp-action="@tool.Action">
-                    <h3>@tool.Title</h3><p>@tool.Description</p><span class="card-link">Open tool →</span>
-                </a>
-            }
-            else
-            {
-                <div class="section-card planned-card"><span class="planned-label">Planned</span>
-                    <h3>@tool.Title</h3><p>@tool.Description</p></div>
-            }
-        }
+<div class="section-page-head theme-administration">
+    <span class="section-icon"><svg class="ui-icon" aria-hidden="true"><use href="#i-building" /></svg></span>
+    <div>
+        <div class="overline">Administration</div>
+        <h1>Management dashboard</h1>
+        <p>Choose an area to manage university records and academic operations.</p>
     </div>
+</div>
+<div class="admin-area-grid">
+    @foreach (var area in UniversityApp.Models.AdminAreas.All)
+    {
+        <section id="@area.Slug" class="admin-area card">
+            <div class="admin-area-heading">
+                <span class="section-icon"><svg class="ui-icon" aria-hidden="true"><use href="#i-@area.Icon" /></svg></span>
+                <div><h2>@area.Title</h2><p>@area.Description</p></div>
+            </div>
+            <div class="admin-area-links">
+                @foreach (var tool in area.Tools)
+                {
+                    <a asp-controller="@tool.Controller" asp-action="@tool.Action">
+                        <span><strong>@tool.Title</strong><small>@tool.Description</small></span>
+                        <svg class="ui-icon" aria-hidden="true"><use href="#i-arrow" /></svg>
+                    </a>
+                }
+            </div>
+        </section>
+    }
 </div>

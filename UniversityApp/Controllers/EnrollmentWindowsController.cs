@@ -16,13 +16,13 @@ public class EnrollmentWindowsController : Controller
     {
         var page = new EnrollmentWindowPage { DepartmentId = departmentId, SemesterId = semesterId };
         await LoadAsync(page);
+        page.SemesterId ??= page.Semesters.FirstOrDefault(s => s.IsCurrent)?.SemesterId.Trim();
         var existing = page.Windows.FirstOrDefault(w =>
-            w.DepartmentId == departmentId && w.SemesterId == semesterId);
+            departmentId.HasValue && w.DepartmentId == departmentId && w.SemesterId == page.SemesterId);
         if (existing is not null)
         {
             page.StartUtc = existing.StartUtc;
             page.EndUtc = existing.EndUtc;
-            page.WithdrawalUtc = existing.WithdrawalUtc;
         }
         return View(page);
     }
@@ -31,8 +31,10 @@ public class EnrollmentWindowsController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Index(EnrollmentWindowPage page)
     {
-        if (page.StartUtc >= page.EndUtc || page.EndUtc > page.WithdrawalUtc)
-            ModelState.AddModelError("", "Enrollment must end after it starts and no later than the withdrawal deadline.");
+        if (page.DepartmentId < 0)
+            ModelState.AddModelError(nameof(page.DepartmentId), "Select a department or all departments.");
+        if (page.StartUtc >= page.EndUtc)
+            ModelState.AddModelError("", "Enrollment must end after it starts.");
         if (ModelState.IsValid)
         {
             try

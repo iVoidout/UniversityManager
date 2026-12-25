@@ -19,8 +19,7 @@
         <div class="alert alert-info">
             <strong>@window.DepartmentName · Enrollment @window.Status</strong><br />
             Enrollment opens @window.StartUtc.ToString("yyyy-MM-dd HH:mm") UTC and closes
-            @window.EndUtc.ToString("yyyy-MM-dd HH:mm") UTC.<br />
-            Withdrawal deadline @window.WithdrawalUtc.ToString("yyyy-MM-dd HH:mm") UTC.
+            @window.EndUtc.ToString("yyyy-MM-dd HH:mm").
         </div>
     }
     else if (!string.IsNullOrWhiteSpace(Model.StudentId) && string.IsNullOrEmpty(Model.ErrorMessage))

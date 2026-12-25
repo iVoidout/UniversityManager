@@ -2,6 +2,36 @@ namespace UniversityApp.Models;
 
 public record SectionTool(string Title, string Description, string? Controller = null, string? Action = null);
 public record UniversitySection(string Slug, string Title, string Description, string Icon, SectionTool[] Tools);
+public record AdminArea(string Slug, string Title, string Description, string Icon, SectionTool[] Tools);
+
+public static class AdminAreas
+{
+    public static readonly AdminArea[] All =
+    [
+        new("students", "Students", "Register students, maintain records and manage student accounts.", "students",
+        [
+            new("Student records", "Find and update student records.", "Students", "Records"),
+            new("Register student", "Create a student record.", "Students", "Register"),
+            new("Student accounts", "Manage student accounts.", "StudentAccounts", "Index")
+        ]),
+        new("staff", "Staff and teaching", "Maintain staff records and review teaching assignments.", "building",
+        [
+            new("Staff records", "Find and update academic staff.", "Staff", "Records"),
+            new("Register staff", "Create an academic staff record.", "Staff", "Register"),
+            new("Teaching workspace", "Review teaching assignments and grades.", "InstructorWorkspace", "Index")
+        ]),
+        new("courses", "Course offerings", "Browse offerings, create groups and schedule classes.", "book",
+        [
+            new("Manage offerings", "Browse offerings and access creation and scheduling.", "CourseOfferings", "Index")
+        ]),
+        new("enrollment", "Enrollment and results", "Manage enrollment periods, student enrollments and results.", "layers",
+        [
+            new("Enrollment windows", "Set enrollment dates.", "EnrollmentWindows", "Index"),
+            new("Student enrollments", "Review and change enrollments.", "StudentEnrollments", "Index"),
+            new("Grades and progress", "Review academic results and credits.", "StudentGrades", "Index")
+        ])
+    ];
+}
 
 public static class UniversitySections
 {
@@ -19,7 +49,7 @@ public static class UniversitySections
         new("Course offerings", "Browse offerings by semester.", "CourseOfferings", "Index"),
         new("Create course offering", "Assign a course, instructor and semester.", "OfferingPlanning", "Create"),
         new("Course schedules", "Add weekly classes and classroom assignments.", "OfferingPlanning", "Schedule"),
-        new("Enrollment windows", "Set enrollment dates and withdrawal deadlines.", "EnrollmentWindows", "Index"),
+        new("Enrollment windows", "Set enrollment dates.", "EnrollmentWindows", "Index"),
         new("Curriculum management", "Manage courses assigned to departments.")
     ];
 

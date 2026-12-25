@@ -1,0 +1,8 @@
+@{
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+}
+<a class="side-link @(currentController == "AdminPortal" ? "active" : "")"
+   asp-controller="AdminPortal" asp-action="Index">
+    <svg class="ui-icon" aria-hidden="true"><use href="#i-grid" /></svg>
+    Dashboard
+</a>

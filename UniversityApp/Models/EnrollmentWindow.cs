@@ -9,7 +9,6 @@ public class EnrollmentWindow
     public string SemesterId { get; set; } = "";
     public DateTime StartUtc { get; set; }
     public DateTime EndUtc { get; set; }
-    public DateTime WithdrawalUtc { get; set; }
     public string Status => DateTime.UtcNow < StartUtc ? "Upcoming" :
         DateTime.UtcNow < EndUtc ? "Open" : "Closed";
 }
@@ -20,12 +19,10 @@ public class EnrollmentWindowPage
     public int? DepartmentId { get; set; }
     [Required, StringLength(4, MinimumLength = 4), Display(Name = "Semester")]
     public string? SemesterId { get; set; }
-    [Required, Display(Name = "Enrollment start (UTC)")]
+    [Required, Display(Name = "Enrollment start")]
     public DateTime? StartUtc { get; set; }
-    [Required, Display(Name = "Enrollment end (UTC)")]
+    [Required, Display(Name = "Enrollment end")]
     public DateTime? EndUtc { get; set; }
-    [Required, Display(Name = "Withdrawal deadline (UTC)")]
-    public DateTime? WithdrawalUtc { get; set; }
     public List<RegistrationOption> Departments { get; set; } = new();
     public List<Semester> Semesters { get; set; } = new();
     public List<EnrollmentWindow> Windows { get; set; } = new();

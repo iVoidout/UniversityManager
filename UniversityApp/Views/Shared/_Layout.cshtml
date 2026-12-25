@@ -44,32 +44,7 @@
                     {
                         <span class="nav-heading">Administration</span>
                         {
-                            <a class="side-link"
-                            asp-controller="@dashboardController"
-                            asp-action="Index">
-                                <svg class="ui-icon"><use href="#i-grid" /></svg>
-                                Dashboard
-                            </a>
-                            <a class="side-link @(controller == "StudentAccounts" ? "active" : "")"
-                               asp-controller="StudentAccounts" asp-action="Index">
-                                <svg class="ui-icon" aria-hidden="true"><use href="#i-accounts" /></svg>
-                                Student Accounts
-                            </a>
-                            <a class="side-link @(controller == "Students" && (action == "Records" || action == "EditRecord") ? "active" : "")"
-                               asp-controller="Students" asp-action="Records">
-                                <svg class="ui-icon" aria-hidden="true"><use href="#i-students" /></svg>
-                                Student Records
-                            </a>
-                            <a class="side-link @(controller == "Staff" && action == "Register" ? "active" : "")"
-                               asp-controller="Staff" asp-action="Register">
-                                <svg class="ui-icon" aria-hidden="true"><use href="#i-building" /></svg>
-                                Staff Registration
-                            </a>
-                            <a class="side-link @(controller == "Staff" && (action == "Records" || action == "EditRecord") ? "active" : "")"
-                               asp-controller="Staff" asp-action="Records">
-                                <svg class="ui-icon" aria-hidden="true"><use href="#i-building" /></svg>
-                                Staff Records
-                            </a>
+                            <partial name="_AdminNavigation" />
                         }
 
                     }
