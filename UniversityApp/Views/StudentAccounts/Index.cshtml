@@ -41,7 +41,6 @@
             <th>Student ID</th>
             <th>Name</th>
             <th>Account</th>
-            <th>Role</th>
             <th>Status</th>
             <th>Actions</th>
         </tr>
@@ -53,7 +52,6 @@
             <td>@student.StudentId</td>
             <td>@student.FirstName @student.LastName</td>
             <td>@(student.HasAccount ? "Exists" : "Missing")</td>
-            <td>@(student.HasStudentRole ? "Student" : "Missing")</td>
             <td>@(student.IsLockedOut ? "Disabled" : "Enabled")</td>
             <td>
                 <div class="account-actions">

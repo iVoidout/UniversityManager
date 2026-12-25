@@ -20,8 +20,16 @@ public class StaffController : Controller
     }
 
     [HttpGet]
+    [HttpGet]
     public async Task<IActionResult> Accounts(string? search)
     {
+        search = string.IsNullOrWhiteSpace(search)
+            ? null
+            : search.Trim();
+
+        if (search?.Length > 100)
+            return BadRequest("Enter at most 100 characters.");
+
         var staffRecords = await _repository.GetStaffAccountsAsync(search);
 
         foreach (var staff in staffRecords)
@@ -296,7 +304,7 @@ public class StaffController : Controller
         if (staff.RoleId is 2 or 3)
             desiredRoles.Add("Admin");
 
-        if (staff.RoleId == 1 || staff.IsInstructor)
+        if (staff.IsInstructor)
             desiredRoles.Add("Instructor");
 
         foreach (var role in desiredRoles)
@@ -319,78 +327,6 @@ public class StaffController : Controller
 
         TempData["Success"] =
             $"Account created successfully for staff member {staffId}.";
-
-        return RedirectToAction(nameof(Accounts));
-    }
-
-    [HttpPost]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> RepairRole(int staffId)
-    {
-        var staff = await _repository.GetStaffRecordAsync(staffId);
-
-        if (staff == null)
-        {
-            TempData["Error"] = "Staff member not found.";
-            return RedirectToAction(nameof(Accounts));
-        }
-
-        var user = await _userManager.FindByNameAsync(
-            staffId.ToString());
-
-        if (user == null || user.StaffId != staffId)
-        {
-            TempData["Error"] =
-                "Staff account not found or incorrectly linked. Create the account first.";
-
-            return RedirectToAction(nameof(Accounts));
-        }
-
-        var currentRoles = await _userManager.GetRolesAsync(user);
-
-        var desiredRoles = new HashSet<string>();
-
-        if (staff.RoleId is 2 or 3)
-            desiredRoles.Add("Admin");
-
-        if (staff.IsInstructor)
-            desiredRoles.Add("Instructor");
-
-        foreach (var role in new[] { "Admin", "Instructor" })
-        {
-            bool currentlyHasRole = currentRoles.Contains(role);
-            bool shouldHaveRole = desiredRoles.Contains(role);
-
-            if (currentlyHasRole && !shouldHaveRole)
-            {
-                var result = await _userManager.RemoveFromRoleAsync(user, role);
-
-                if (!result.Succeeded)
-                {
-                    TempData["Error"] = string.Join(
-                        "; ",
-                        result.Errors.Select(e => e.Description));
-
-                    return RedirectToAction(nameof(Accounts));
-                }
-            }
-            else if (!currentlyHasRole && shouldHaveRole)
-            {
-                var result = await _userManager.AddToRoleAsync(user, role);
-
-                if (!result.Succeeded)
-                {
-                    TempData["Error"] = string.Join(
-                        "; ",
-                        result.Errors.Select(e => e.Description));
-
-                    return RedirectToAction(nameof(Accounts));
-                }
-            }
-        }
-
-        TempData["Success"] =
-            $"Identity roles repaired for staff member {staffId}.";
 
         return RedirectToAction(nameof(Accounts));
     }

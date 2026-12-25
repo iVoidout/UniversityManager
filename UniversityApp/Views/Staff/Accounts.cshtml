@@ -30,7 +30,7 @@
             <thead>
                 <tr>
                     <th>Staff ID</th><th>Name</th><th>Department</th><th>Staff role</th>
-                    <th>Teaching</th><th>Account</th><th>Admin role</th><th>Instructor role</th><th>Status</th>
+                    <th>Account</th><th>Status</th><th>Actions</th>
                 </tr>
             </thead>
             <tbody>
@@ -38,18 +38,79 @@
                 {
                     <tr>
                         <td>@staff.StaffId</td><td>@staff.FirstName @staff.LastName</td>
-                        <td>@staff.Department</td><td>@staff.StaffRole</td>
-                        <td>@(staff.IsInstructor ? "Instructor" : "Not instructor")</td>
-                        <td><span class="badge @(staff.HasAccount ? "bg-success" : "bg-secondary")">@(staff.HasAccount ? "Account exists" : "No account")</span></td>
-                        <td>@(staff.HasAdminRole ? "Admin" : "Not Admin")</td>
-                        <td>@(staff.HasInstructorRole ? "Instructor" : "Not Instructor")</td>
+                        <td>@staff.Department</td>
+                        <td>
+                            @staff.StaffRole
+                            @if (staff.IsInstructor && staff.StaffRole != "Instructor")
+                            {
+                                <span class="d-block text-muted small">Also instructor</span>
+                            }
+                        </td>
+                        <td>@(staff.HasAccount ? "Exists" : "Missing")</td>
                         <td>
                             @if (staff.HasAccount)
                             {
-                                <span class="badge @(staff.IsLockedOut ? "bg-secondary" : "bg-success")">@(staff.IsLockedOut ? "Disabled" : "Enabled")</span>
+                                @(staff.IsLockedOut ? "Disabled" : "Enabled")
                             }
                             else { <span class="text-muted">—</span> }
                         </td>
+                        <td>
+                        <div class="account-actions">
+                        <a class="btn account-action account-action-neutral" asp-controller="Staff"
+                           asp-action="EditRecord" asp-route-id="@staff.StaffId">Staff record</a>
+                        @if (!staff.HasAccount)
+                        {
+                            <form asp-action="CreateAccount"
+                                method="post"
+                                class="d-inline">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden"
+                                    name="staffId"
+                                    value="@staff.StaffId" />
+
+                                <button type="submit"
+                                        class="btn account-action account-action-primary">
+                                    Create Account
+                                </button>
+                            </form>
+                        }
+                        else
+                        {
+                                <form asp-action="ResetPassword"
+                                    method="post"
+                                    onsubmit="return confirm('Reset this staff member password to their National ID?');">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden"
+                                        name="staffId"
+                                        value="@staff.StaffId" />
+
+                                    <button type="submit"
+                                            class="btn account-action account-action-neutral">
+                                        Reset Password
+                                    </button>
+                                </form>
+
+                                <form asp-action="SetAccountStatus"
+                                    method="post"
+                                    onsubmit="return confirm('Are you sure you want to change this account status?');">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden"
+                                        name="staffId"
+                                        value="@staff.StaffId" />
+
+                                    <input type="hidden"
+                                        name="disable"
+                                        value="@(!staff.IsLockedOut ? "true" : "false")" />
+
+                                    <button type="submit"
+                                            class="btn account-action @(staff.IsLockedOut ? "account-action-primary" : "account-action-danger")">
+                                        @(staff.IsLockedOut ? "Enable Account" : "Disable Account")
+                                    </button>
+                                </form>
+
+                        }
+                        </div>
+                    </td>
                     </tr>
                 }
             </tbody>
