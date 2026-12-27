@@ -39,6 +39,14 @@
                         </a>
                     }
                 }
+                <div class="mobile-nav-logout">
+                    <form asp-controller="Account" asp-action="Logout" method="post">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="sidebar-logout">
+                            <svg class="ui-icon" aria-hidden="true"><use href="#i-logout" /></svg> Logout
+                        </button>
+                    </form>
+                </div>
             </nav>
             <div class="sidebar-footer sidebar-account-footer">
                     <form asp-controller="Account" asp-action="Logout" method="post">

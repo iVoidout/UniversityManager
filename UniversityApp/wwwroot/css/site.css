@@ -45,6 +45,7 @@ a { color: var(--teal); }
 .side-link.active { background: #315761; color: #fff; box-shadow: inset 3px 0 #91d7bd; }
 .sidebar-footer { margin-top: auto; border-top: 1px solid #36505d; color: #a2bac4; padding: 17px 12px 0; font-size: 12px; }
 .mobile-menu { display: none; }
+.mobile-nav-logout { display: none; }
 .workspace-main { flex: 1; min-width: 0; }
 .workspace-header { height: 68px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 clamp(20px, 4vw, 64px); background: #fff; border-bottom: 1px solid var(--line); }
 .breadcrumb-line, .header-label { display: flex; align-items: center; gap: 10px; font-size: 13px; }
@@ -132,7 +133,7 @@ a:focus-visible, button:focus-visible { outline: 3px solid #55ae99; outline-offs
   .workspace-brand { padding: 0; border: 0; }
   .mobile-menu { display: grid; place-items: center; background: #284654; color: white; border: 1px solid #49636e; border-radius: 8px; padding: 9px; }
   .workspace-nav.collapse { display: none; width: 100%; }
-  .workspace-nav.collapse.show, .workspace-nav.collapsing { display: flex; flex-direction: column; width: 100%; }
+  .workspace-nav.collapse.show, .workspace-nav.collapsing { display: block; width: 100%; }
   .sidebar-footer {
     display: flex;
     align-items: center;
@@ -242,11 +243,21 @@ a:focus-visible, button:focus-visible { outline: 3px solid #55ae99; outline-offs
 }
 @media (max-width: 850px) {
   .sidebar-account-footer {
+    display: none !important;
+  }
+  .workspace-nav.collapse.show .mobile-nav-logout,
+  .workspace-nav.collapsing .mobile-nav-logout {
     display: block;
     width: 100%;
-    margin-top: 12px;
-    padding: 12px 0 0;
+    margin-top: 10px;
+    padding: 10px 0 0;
+    border-top: 1px solid #36505d;
   }
+  .mobile-nav-logout .sidebar-logout { color: #d5e1e4; padding: 12px; border: 0; border-radius: 9px; font-weight: 550; }
+  .mobile-nav-logout .sidebar-logout:hover,
+  .mobile-nav-logout .sidebar-logout:focus-visible { background: #284654; color: #fff; }
+  .mobile-nav-logout form { margin: 0; }
+  .mobile-nav-logout .sidebar-logout { width: 100%; justify-content: flex-start; }
 }
 @media (min-width: 851px) {
   .workspace-sidebar .workspace-nav { min-height: 0; overflow-y: auto; }
