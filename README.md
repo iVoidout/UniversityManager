@@ -13,6 +13,16 @@ A web application for managing university academic and administrative processes.
 ## Technologies
 C#, ASP.NET Core MVC (.NET 10), ASP.NET Core Identity, Entity Framework Core, SQL Server, Razor, Bootstrap
 
+## Pictures
+# Student Portal
+<img src="Documentation/Design/StudentPortal.png" width="800">
+<img src="Documentation/Design/Enrollments.png" width="800">
+
+# Admin Portal
+<img src="Documentation/Design/AdminPortal.png" width="800">
+<img src="Documentation/Design/LogReview.png" width="800">
+<img src="Documentation/Design/StudentAccounts.png" width="800">
+
 ## Setup
 1. Install the .NET 10 SDK and SQL Server.
 2. Run the scripts in `UniversityApp/SQL Database/`, starting with the database and tables script.
@@ -24,7 +34,7 @@ C#, ASP.NET Core MVC (.NET 10), ASP.NET Core Identity, Entity Framework Core, SQ
 ```
 UniversityApp/     source code
 docs/              SRS and architecture documents
-docs/diagrams/     draw.io diagrams
+docs/diagrams/     draw.io files
 docs/design/       screenshots and design files
 README.md
 ```
