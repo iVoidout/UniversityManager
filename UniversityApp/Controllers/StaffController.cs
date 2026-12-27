@@ -230,50 +230,6 @@ public class StaffController : Controller
                     $"Username: {staffId}. Identity role: {identityRole}.";
 
                 return RedirectToAction(nameof(Register));
-
-                var user = new ApplicationUser
-                {
-                    UserName = staffId.ToString(),
-                    StaffId = staffId
-                };
-
-
-                var createResult = await _userManager.CreateAsync(
-                    user,
-                    form.NationalId.Trim());
-
-                if (!createResult.Succeeded)
-                {
-                    form.ErrorMessage =
-                        $"Staff record #{staffId} was created, but the login account failed: " +
-                        string.Join("; ", createResult.Errors.Select(e => e.Description));
-
-                    await LoadOptionsAsync(form);
-                    return View(form);
-                }
-                var roleResult = await _userManager.AddToRoleAsync(
-                    user,
-                    identityRole);
-
-                if (!roleResult.Succeeded)
-                {
-                    await _userManager.DeleteAsync(user);
-
-                    form.ErrorMessage =
-                        $"Staff record #{staffId} was created, but role assignment failed: " +
-                        string.Join("; ", roleResult.Errors.Select(e => e.Description));
-
-                    await LoadOptionsAsync(form);
-                    return View(form);
-                }
-
-                TempData["StaffRegistrationSuccess"] =
-                    $"Staff registered successfully. " +
-                    $"Staff ID: {staffId}. " +
-                    $"Username: {staffId}. " +
-                    $"Identity role: {identityRole}.";
-
-                return RedirectToAction(nameof(Register));
             }
             catch (SqlException ex)
             {

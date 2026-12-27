@@ -79,11 +79,16 @@
                         <button class="btn account-action account-action-neutral">Reset Password</button>
                     </form>
 
-                    <form asp-action="SetAccountStatus" method="post">
+                    <form asp-action="SetAccountStatus"
+                          method="post"
+                          data-confirm="Change this student account's enabled status?"
+                          data-confirm-title="Change account status"
+                          data-confirm-accept="Change status">
+                        @Html.AntiForgeryToken()
                         <input type="hidden" name="studentId" value="@student.StudentId" />
-                        <input type="hidden" name="disable" value="@(!student.IsLockedOut)" />
-                        <button class="btn account-action @(student.IsLockedOut ? "account-action-primary" : "account-action-danger")">
-                            @(student.IsLockedOut ? "Enable" : "Disable")
+                        <input type="hidden" name="disable" value="@(!student.IsLockedOut ? "true" : "false")" />
+                        <button type="submit" class="btn account-action @(student.IsLockedOut ? "account-action-primary" : "account-action-danger")">
+                            @(student.IsLockedOut ? "Enable Account" : "Disable Account")
                         </button>
                     </form>
                 }
