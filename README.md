@@ -40,6 +40,7 @@ C#, ASP.NET Core MVC (.NET 10), ASP.NET Core Identity, Entity Framework Core, SQ
     <td align="center"><img src="Documentation/Design/Enrollment_Window.png" width="440" alt="Enrollment window management"></td>
   </tr>
 </table>
+
 # Setup
 1. Install the .NET 10 SDK and SQL Server.
 2. Run the scripts in `UniversityApp/SQL Database/`, starting with the database and tables script.
