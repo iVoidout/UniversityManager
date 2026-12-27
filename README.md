@@ -24,7 +24,7 @@ C#, ASP.NET Core MVC (.NET 10), ASP.NET Core Identity, Entity Framework Core, SQ
 ```
 UniversityApp/     source code
 docs/              SRS and architecture documents
-docs/diagrams/     draw.io files
+docs/diagrams/     draw.io diagrams
 docs/design/       screenshots and design files
 README.md
 ```
