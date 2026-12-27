@@ -106,12 +106,14 @@ public partial class UniversityRepository
             LEFT JOIN Instructors i
                 ON i.staff_id = s.staff_id
             WHERE
-                (@search IS NULL
+            s.role_id IN (1, 2)
+            AND (
+                @search IS NULL
                 OR CHARINDEX(@search, CONVERT(varchar(12), s.staff_id)) > 0
                 OR CHARINDEX(@search, s.national_id) > 0
                 OR CHARINDEX(@search,
-                    CONCAT(s.first_name, ' ', s.last_name)) > 0)
-            ORDER BY s.staff_id;
+                    CONCAT(s.first_name, ' ', s.last_name)) > 0
+                )
             """;
 
         var records = new List<StaffAccountViewModel>();

@@ -4,13 +4,20 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.Data.SqlClient;
 using UniversityApp.Data;
 namespace UniversityApp.Controllers;
+using Microsoft.AspNetCore.Identity;
 
 [Authorize(Roles = "Admin")]
 public class AdminPortalController : Controller
 {
     private readonly UniversityRepository _repository;
-    public AdminPortalController(UniversityRepository repository) => _repository = repository;
+    private readonly UserManager<ApplicationUser> _userManager;
 
+    public AdminPortalController(UniversityRepository repository,UserManager<ApplicationUser> userManager)
+    {
+        _repository = repository;
+        _userManager = userManager;
+    }
+    
     public IActionResult Index() => View(PortalPages.Create("Admin", "dashboard"));
 
     [HttpGet("/logs")]
@@ -68,8 +75,62 @@ public class AdminPortalController : Controller
         {
             try
             {
+                int? previousHeadId = null;
+
+                if (form.DepartmentId.HasValue)
+                {
+                    var currentDepartment =
+                        await _repository.GetDepartmentFormAsync(form.DepartmentId.Value);
+
+                    if (currentDepartment == null)
+                        return NotFound();
+
+                    previousHeadId = currentDepartment.HeadId;
+
+                    // Use the actual database value, not the posted hidden field.
+                    form.CurrentHeadId = previousHeadId;
+                }
+
                 await _repository.SaveDepartmentAsync(form);
-                TempData["DepartmentSuccess"] = form.DepartmentId.HasValue ? "Department updated." : "Department created.";
+
+                if (form.DepartmentId.HasValue && previousHeadId != form.HeadId)
+                {
+                    var errors = new List<string>();
+
+                    if (previousHeadId.HasValue)
+                    {
+                        var error = await SyncDepartmentHeadAccountAsync(previousHeadId.Value);
+
+                        if (error != null)
+                            errors.Add($"Previous head: {error}");
+                    }
+
+                    if (form.HeadId.HasValue)
+                    {
+                        var error = await SyncDepartmentHeadAccountAsync(form.HeadId.Value);
+
+                        if (error != null)
+                            errors.Add($"New head: {error}");
+                    }
+
+                    if (errors.Count > 0)
+                    {
+                        TempData["DepartmentWarning"] =
+                            "Department saved, but Identity synchronization had problems: " +
+                            string.Join(" | ", errors);
+                    }
+                    else
+                    {
+                        TempData["DepartmentSuccess"] =
+                            "Department and department-head account permissions updated successfully.";
+                    }
+                }
+                else
+                {
+                    TempData["DepartmentSuccess"] =
+                        form.DepartmentId.HasValue ? "Department updated." : "Department created.";
+                }
+
                 return RedirectToAction(nameof(Departments));
             }
             catch (SqlException ex)
@@ -94,6 +155,100 @@ public class AdminPortalController : Controller
         return View(form);
     }
 
+    private async Task<string?> SyncDepartmentHeadAccountAsync(int staffId)
+    {
+        var staff = await _repository.GetStaffRecordAsync(staffId);
+
+        if (staff == null)
+            return "Staff record could not be found.";
+
+        var user = await _userManager.FindByNameAsync(staffId.ToString());
+
+        if (user != null && user.StaffId != staffId)
+            return "The account is incorrectly linked.";
+
+        // Former department heads who become ordinary staff lose their accounts.
+        if (staff.RoleId == 3)
+        {
+            if (user == null)
+                return null;
+
+            var deleteResult = await _userManager.DeleteAsync(user);
+
+            return deleteResult.Succeeded
+                ? null
+                : string.Join("; ", deleteResult.Errors.Select(e => e.Description));
+        }
+
+        if (staff.RoleId is not (1 or 2))
+            return "Invalid academic staff role.";
+
+        bool createdAccount = false;
+
+        if (user == null)
+        {
+            if (string.IsNullOrWhiteSpace(staff.NationalId))
+                return "The staff member has no National ID.";
+
+            user = new ApplicationUser
+            {
+                UserName = staffId.ToString(),
+                StaffId = staffId
+            };
+
+            var createResult = await _userManager.CreateAsync(
+                user,
+                staff.NationalId.Trim());
+
+            if (!createResult.Succeeded)
+                return string.Join("; ", createResult.Errors.Select(e => e.Description));
+
+            createdAccount = true;
+        }
+
+        var currentRoles = await _userManager.GetRolesAsync(user);
+
+        var desiredRoles = new HashSet<string>();
+
+        if (staff.RoleId == 2)
+            desiredRoles.Add("Admin");
+
+        if (staff.RoleId == 1 || staff.IsInstructor)
+            desiredRoles.Add("Instructor");
+
+        foreach (var role in new[] { "Admin", "Instructor" })
+        {
+            bool currentlyHasRole = currentRoles.Contains(role);
+            bool shouldHaveRole = desiredRoles.Contains(role);
+
+            if (currentlyHasRole && !shouldHaveRole)
+            {
+                var result = await _userManager.RemoveFromRoleAsync(user, role);
+
+                if (!result.Succeeded)
+                {
+                    if (createdAccount)
+                        await _userManager.DeleteAsync(user);
+
+                    return string.Join("; ", result.Errors.Select(e => e.Description));
+                }
+            }
+            else if (!currentlyHasRole && shouldHaveRole)
+            {
+                var result = await _userManager.AddToRoleAsync(user, role);
+
+                if (!result.Succeeded)
+                {
+                    if (createdAccount)
+                        await _userManager.DeleteAsync(user);
+
+                    return string.Join("; ", result.Errors.Select(e => e.Description));
+                }
+            }
+        }
+
+        return null;
+    }
     private async Task LoadDepartmentHeadOptionsAsync(DepartmentForm form)
     {
         if (form.DepartmentId is not int id) return;

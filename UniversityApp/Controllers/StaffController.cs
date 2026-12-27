@@ -175,14 +175,61 @@ public class StaffController : Controller
 
                 int staffId = await _repository.RegisterStaffAsync(form);
 
+                // Ordinary Staff do not receive Identity accounts.
+                if (form.RoleId == 3)
+                {
+                    TempData["StaffRegistrationSuccess"] =
+                        $"Staff registered successfully. Staff ID: {staffId}. No login account was created.";
+
+                    return RedirectToAction(nameof(Register));
+                }
 
                 string identityRole = form.RoleId switch
                 {
                     1 => "Instructor",
                     2 => "Admin",
-                    3 => "Admin",
                     _ => throw new InvalidOperationException("Invalid staff role.")
                 };
+
+                var user = new ApplicationUser
+                {
+                    UserName = staffId.ToString(),
+                    StaffId = staffId
+                };
+
+                var createResult = await _userManager.CreateAsync(
+                    user,
+                    form.NationalId.Trim());
+
+                if (!createResult.Succeeded)
+                {
+                    form.ErrorMessage =
+                        $"Staff record #{staffId} was created, but the login account failed: " +
+                        string.Join("; ", createResult.Errors.Select(e => e.Description));
+
+                    await LoadOptionsAsync(form);
+                    return View(form);
+                }
+
+                var roleResult = await _userManager.AddToRoleAsync(user, identityRole);
+
+                if (!roleResult.Succeeded)
+                {
+                    await _userManager.DeleteAsync(user);
+
+                    form.ErrorMessage =
+                        $"Staff record #{staffId} was created, but role assignment failed: " +
+                        string.Join("; ", roleResult.Errors.Select(e => e.Description));
+
+                    await LoadOptionsAsync(form);
+                    return View(form);
+                }
+
+                TempData["StaffRegistrationSuccess"] =
+                    $"Staff registered successfully. Staff ID: {staffId}. " +
+                    $"Username: {staffId}. Identity role: {identityRole}.";
+
+                return RedirectToAction(nameof(Register));
 
                 var user = new ApplicationUser
                 {
@@ -262,6 +309,14 @@ public class StaffController : Controller
             return RedirectToAction(nameof(Accounts));
         }
 
+        if (staff.RoleId == 3)
+        {
+            TempData["Error"] =
+                "Ordinary staff members are not eligible for login accounts.";
+
+            return RedirectToAction(nameof(Accounts));
+        }
+
         if (string.IsNullOrWhiteSpace(staff.NationalId))
         {
             TempData["Error"] = "Staff member has no National ID.";
@@ -301,10 +356,10 @@ public class StaffController : Controller
 
         var desiredRoles = new List<string>();
 
-        if (staff.RoleId is 2 or 3)
+        if (staff.RoleId == 2)
             desiredRoles.Add("Admin");
 
-        if (staff.IsInstructor)
+        if (staff.RoleId == 1 || staff.IsInstructor)
             desiredRoles.Add("Instructor");
 
         foreach (var role in desiredRoles)
@@ -411,20 +466,57 @@ public class StaffController : Controller
     {
         var user = await _userManager.FindByNameAsync(form.StaffId.ToString());
 
-        if (user is null || user.StaffId != form.StaffId)
-            return "The staff login account could not be found or is incorrectly linked.";
+        if (user != null && user.StaffId != form.StaffId)
+            return "The account username belongs to a different staff member.";
+
+        // Ordinary Staff must not have an Identity account.
+        if (form.RoleId == 3)
+        {
+            if (user == null)
+                return null;
+
+            var deleteResult = await _userManager.DeleteAsync(user);
+
+            return deleteResult.Succeeded
+                ? null
+                : string.Join("; ", deleteResult.Errors.Select(e => e.Description));
+        }
+
+        if (form.RoleId is not (1 or 2))
+            return "Invalid academic staff role.";
+
+        bool createdAccount = false;
+
+        // Eligible staff members should have accounts.
+        if (user == null)
+        {
+            if (string.IsNullOrWhiteSpace(form.NationalId))
+                return "The staff member has no National ID.";
+
+            user = new ApplicationUser
+            {
+                UserName = form.StaffId.ToString(),
+                StaffId = form.StaffId
+            };
+
+            var createResult = await _userManager.CreateAsync(
+                user,
+                form.NationalId.Trim());
+
+            if (!createResult.Succeeded)
+                return string.Join("; ", createResult.Errors.Select(e => e.Description));
+
+            createdAccount = true;
+        }
 
         var currentRoles = await _userManager.GetRolesAsync(user);
 
-        bool shouldBeAdmin = form.RoleId is 2 or 3;
-        bool shouldBeInstructor = form.IsInstructor;
-
         var desiredRoles = new HashSet<string>();
 
-        if (shouldBeAdmin)
+        if (form.RoleId == 2)
             desiredRoles.Add("Admin");
 
-        if (shouldBeInstructor)
+        if (form.RoleId == 1 || form.IsInstructor)
             desiredRoles.Add("Instructor");
 
         foreach (var role in new[] { "Admin", "Instructor" })
@@ -437,14 +529,24 @@ public class StaffController : Controller
                 var result = await _userManager.RemoveFromRoleAsync(user, role);
 
                 if (!result.Succeeded)
+                {
+                    if (createdAccount)
+                        await _userManager.DeleteAsync(user);
+
                     return string.Join("; ", result.Errors.Select(e => e.Description));
+                }
             }
             else if (!currentlyHasRole && shouldHaveRole)
             {
                 var result = await _userManager.AddToRoleAsync(user, role);
 
                 if (!result.Succeeded)
+                {
+                    if (createdAccount)
+                        await _userManager.DeleteAsync(user);
+
                     return string.Join("; ", result.Errors.Select(e => e.Description));
+                }
             }
         }
 
