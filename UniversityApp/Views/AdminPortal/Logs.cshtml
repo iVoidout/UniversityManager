@@ -1,0 +1,152 @@
+@model UniversityApp.Models.DatabaseLogsPage
+@{
+    ViewData["Title"] = "Database activity";
+    var pages = Math.Max(1, (int)Math.Ceiling(Model.Total / 50.0));
+}
+<div class="section-page-head theme-administration">
+    <span class="section-icon"><svg class="ui-icon"><use href="#i-layers" /></svg></span>
+    <div><div class="overline">Administration</div><h1>Database activity</h1>
+        <p>Review recent changes recorded by database triggers.</p></div>
+</div>
+<div class="card mb-4"><div class="card-body">
+    <form asp-action="Logs" method="get" class="row g-3 align-items-end">
+        <div class="col-md-5">
+            <label for="tableName" class="form-label">Table</label>
+            <select id="tableName" name="tableName" class="form-select">
+                <option value="">All tables</option>
+                @foreach (var table in Model.Tables)
+                {
+                    <option value="@table" selected="@(Model.TableName == table)">@table</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-4">
+            <label for="logAction" class="form-label">Action</label>
+            <select id="logAction" name="logAction" class="form-select">
+                <option value="">All actions</option>
+                @foreach (var item in new[] { "INSERT", "UPDATE", "DELETE" })
+                {
+                    <option value="@item" selected="@(Model.Action == item)">@item</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-3 d-flex gap-2">
+            <button class="btn btn-primary" type="submit">Filter</button>
+            <a class="btn btn-outline-secondary" asp-action="Logs">Clear</a>
+        </div>
+    </form>
+</div></div>
+@if (TempData["LogSuccess"] is string success)
+{
+    <div class="alert alert-success" role="status">@success</div>
+}
+@if (TempData["LogError"] is string error)
+{
+    <div class="alert alert-danger" role="alert">@error</div>
+}
+<div class="card"><div class="table-responsive">
+    <table class="table align-middle mb-0">
+        <thead><tr><th>Date</th><th>Action</th><th>Table</th><th>Record ID</th><th>Old value</th><th>New value</th><th></th></tr></thead>
+        <tbody>
+            @foreach (var log in Model.Logs)
+            {
+                var oldSnapshot = !string.IsNullOrWhiteSpace(log.OldValue) && TryParseSnapshot(log.OldValue, out var parsedOld)
+                    ? parsedOld : new Dictionary<string, string>();
+                var newSnapshot = !string.IsNullOrWhiteSpace(log.NewValue) && TryParseSnapshot(log.NewValue, out var parsedNew)
+                    ? parsedNew : new Dictionary<string, string>();
+                <tr>
+                    <td class="text-nowrap">@log.Date.ToString("yyyy-MM-dd HH:mm:ss")</td>
+                    <td><span class="badge @(log.Action == "DELETE" ? "bg-danger" : log.Action == "INSERT" ? "bg-success" : "bg-primary")">@log.Action</span></td>
+                    <td>@log.Table</td><td>@log.RecordId</td>
+                    <td>
+                        @if (oldSnapshot.Count > 0)
+                        {
+                            <table class="table table-sm table-bordered log-snapshot mb-0">
+                                <tbody>
+                                @foreach (var pair in oldSnapshot)
+                                {
+                                    var changed = !newSnapshot.TryGetValue(pair.Key, out var newer) || !string.Equals(pair.Value, newer, StringComparison.Ordinal);
+                                    <tr class="@(changed ? "log-changed" : "")"><th>@pair.Key</th><td>@pair.Value</td></tr>
+                                }
+                                </tbody>
+                            </table>
+                        }
+                        else
+                        {
+                            <span class="text-muted">@(log.OldValue ?? "—")</span>
+                        }
+                    </td>
+                    <td>
+                        @if (newSnapshot.Count > 0)
+                        {
+                            <table class="table table-sm table-bordered log-snapshot mb-0">
+                                <tbody>
+                                @foreach (var pair in newSnapshot)
+                                {
+                                    var changed = !oldSnapshot.TryGetValue(pair.Key, out var older) || !string.Equals(pair.Value, older, StringComparison.Ordinal);
+                                    <tr class="@(changed ? "log-changed" : "")"><th>@pair.Key</th><td>@pair.Value</td></tr>
+                                }
+                                </tbody>
+                            </table>
+                        }
+                        else
+                        {
+                            <span class="text-muted">@(log.NewValue ?? "—")</span>
+                        }
+                    </td>
+                    <td>
+                        <form asp-controller="AdminPortal" asp-action="DeleteLog" method="post"
+                              asp-antiforgery="true"
+                              asp-route-tableName="@Model.TableName" asp-route-logAction="@Model.Action" asp-route-page="@Model.Page"
+                              data-confirm="Permanently delete this log entry?"
+                              data-confirm-title="Delete log entry" data-confirm-accept="Delete">
+                            <input type="hidden" name="logId" value="@log.Id" />
+                            <button class="btn btn-sm btn-outline-danger" type="submit">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+@if (Model.Total == 0) { <div class="card-body text-muted">No matching log entries.</div> }
+</div>
+@if (Model.Total > 0)
+{
+    <nav class="d-flex flex-wrap align-items-center gap-3 mt-3" aria-label="Log pages">
+        <span class="text-muted">Page @Model.Page of @pages · @Model.Total entries</span>
+        @if (Model.Page > 1)
+        {
+            <a class="btn btn-outline-secondary" asp-action="Logs" asp-route-tableName="@Model.TableName" asp-route-logAction="@Model.Action" asp-route-page="@(Model.Page - 1)">Previous</a>
+        }
+        @if (Model.Page < pages)
+        {
+            <a class="btn btn-primary" asp-action="Logs" asp-route-tableName="@Model.TableName" asp-route-logAction="@Model.Action" asp-route-page="@(Model.Page + 1)">Next</a>
+        }
+    </nav>
+}
+@functions {
+    private static bool TryParseSnapshot(string value, out Dictionary<string, string> properties)
+    {
+        properties = new Dictionary<string, string>();
+        try
+        {
+            using var document = System.Text.Json.JsonDocument.Parse(value);
+            if (document.RootElement.ValueKind != System.Text.Json.JsonValueKind.Object) return false;
+            foreach (var property in document.RootElement.EnumerateObject())
+            {
+                properties[property.Name] = property.Value.ValueKind switch
+                {
+                    System.Text.Json.JsonValueKind.String => property.Value.GetString() ?? "",
+                    System.Text.Json.JsonValueKind.Null => "null",
+                    _ => property.Value.ToString()
+                };
+            }
+            return true;
+        }
+        catch (System.Text.Json.JsonException)
+        {
+            return false;
+        }
+    }
+}

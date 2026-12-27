@@ -34,12 +34,33 @@
     };
     const remove = o => { selected.delete(o.courseId); if (dialog.open) dialog.close(); render(); };
     const openDialog = (heading, build) => {
+        dialog.classList.remove("planner-errors");
         get("plannerDialogTitle").textContent = heading;
         const body = get("plannerDialogBody");
         body.replaceChildren();
         build(body);
         if (!dialog.open) dialog.showModal();
     };
+    function showEnrollmentErrors(messages) {
+        openDialog("Enrollment error", body => {
+            dialog.classList.add("planner-errors");
+            const list = element("ul", null, "planner-error-list");
+            messages.forEach(message => {
+                const row = element("li");
+                const separator = message.indexOf(": ");
+                if (separator >= 0) {
+                    row.append(element("strong", message.slice(0, separator)),
+                        element("span", message.slice(separator + 2)));
+                } else row.append(element("span", message));
+                list.append(row);
+            });
+            body.append(list);
+            const close = element("button", "Close", "btn btn-primary");
+            close.type = "button";
+            close.onclick = () => dialog.close();
+            body.append(close);
+        });
+    }
     function optionList(body, options, replacing) {
         if (!options.length) body.append(element("p", "No available offerings match this time."));
         options.forEach(o => {
@@ -232,7 +253,7 @@
         groups.forEach((options, courseId) => {
             const matches = o => [o.offeringId, o.course, o.instructor]
                 .some(value => value.toLowerCase().includes(search));
-            const visible = options.filter(o => matches(o) || selected.get(courseId) === o.offeringId);
+            const visible = options.filter(o => matches(o) || o.enrolled || selected.get(courseId) === o.offeringId);
             if (!options.some(matches)) return;
             displayed++;
             const row = element("div", null, "planner-course");
@@ -248,7 +269,9 @@
                     (o.remaining < 1 && selected.get(courseId) !== o.offeringId);
                 select.append(option);
             });
-            select.value = selected.get(courseId) || "";
+            const enrolled = options.find(o => o.enrolled);
+            select.value = enrolled?.offeringId || selected.get(courseId) || "";
+            select.disabled = Boolean(enrolled);
             select.onchange = () => {
                 if (!select.value) selected.delete(courseId);
                 else selected.set(courseId, select.value);
@@ -263,6 +286,15 @@
     function render() {
         renderWindow();
         if (!data.isOpen) return;
+        const enrolledCredits = data.offerings.filter(o => o.enrolled).reduce((sum, o) => sum + o.credits, 0);
+        const selectedCredits = chosen().reduce((sum, o) => sum + o.credits, 0);
+        const projected = enrolledCredits + selectedCredits;
+        const remaining = data.creditLimit - projected;
+        const creditBox = get("plannerCredits");
+        creditBox.textContent = "Semester credits: " + enrolledCredits + " / " + data.creditLimit +
+            " enrolled · " + selectedCredits + " selected · " + Math.max(0, remaining) + " left after selection" +
+            (remaining < 0 ? " · " + -remaining + " over the limit" : "");
+        creditBox.className = "alert mb-3 " + (remaining < 0 ? "alert-danger" : "alert-info");
         renderGrid();
         renderCourses();
         get("enrollSelected").disabled = selected.size === 0;
@@ -298,14 +330,23 @@
             if (!response.ok) throw new Error("Enrollment could not be confirmed. Refresh before retrying.");
             const result = await response.json();
             const messages = [];
+            const errors = [];
             result.results.forEach(r => {
                 const o = find(r.offeringId);
-                messages.push((o ? title(o) : r.offeringId) + ": " + r.message);
-                if (r.success && o) selected.delete(o.courseId);
+                const message = (o ? title(o) : r.offeringId) + ": " + r.message;
+                messages.push(message);
+                if (!r.success) errors.push(message);
+                if (r.success && o) {
+                    selected.delete(o.courseId);
+                    o.enrolled = true;
+                    o.remaining = Math.max(0, o.remaining - 1);
+                }
             });
+            render();
             feedback(messages.join(" | "));
+            if (errors.length) showEnrollmentErrors(errors);
             await refresh();
-        } catch (e) { feedback(e.message); }
+        } catch (e) { feedback(e.message); showEnrollmentErrors([e.message]); }
         finally { button.disabled = selected.size === 0; }
     };
     render();

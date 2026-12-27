@@ -39,6 +39,10 @@
 {
     <div class="alert alert-danger" role="alert">@error</div>
 }
+@if (TempData["OfferingSuccess"] is string success)
+{
+    <div class="alert alert-success" role="status">@success</div>
+}
 <div class="card">
     <div class="table-responsive">
         <table class="table table-hover align-middle mb-0">
@@ -50,7 +54,7 @@
                         <td>@offering.Semester</td><td class="fw-semibold">@offering.Course</td>
                         <td>@offering.Credits</td><td>@offering.Instructor</td><td>@offering.OfferingId</td>
                         <td>@(offering.ExamDate?.ToString("yyyy-MM-dd") ?? "Not set")</td><td>@offering.Capacity</td>
-                        <td><a asp-controller="OfferingPlanning" asp-action="Schedule" asp-route-offeringId="@offering.OfferingId">View / add</a></td>
+                        <td><a class="btn btn-sm btn-outline-primary" asp-controller="OfferingPlanning" asp-action="Schedule" asp-route-offeringId="@offering.OfferingId">Edit</a></td>
                     </tr>
                 }
             </tbody>

@@ -6,6 +6,43 @@ namespace UniversityApp.Data;
 
 public partial class UniversityRepository
 {
+    public async Task<List<string>> GetCourseUsageAsync(int id)
+    {
+        var usage = new List<string>();
+        await using var connection = new SqlConnection(_connectionString);
+        await using var command = new SqlCommand("""
+            SELECT 'Offering ' + RTRIM(offering_id) + ' (semester ' + RTRIM(semester_id) + ')'
+            FROM dbo.Course_Offerings WHERE course_id = @id
+            UNION ALL
+            SELECT 'Department curriculum: ' + d.department_name
+            FROM dbo.Department_Curriculum dc JOIN dbo.Departments d ON d.department_id = dc.department_id
+            WHERE dc.course_id = @id
+            UNION ALL
+            SELECT 'Required by course ' + CONVERT(varchar(12), c.course_id) + ': ' + c.course_title
+            FROM dbo.Prerequisite_Courses p JOIN dbo.Courses c ON c.course_id = p.course_id
+            WHERE p.prerequisite_course_id = @id
+            UNION ALL
+            SELECT 'Has prerequisite ' + CONVERT(varchar(12), c.course_id) + ': ' + c.course_title
+            FROM dbo.Prerequisite_Courses p JOIN dbo.Courses c ON c.course_id = p.prerequisite_course_id
+            WHERE p.course_id = @id
+            """, connection);
+        command.Parameters.Add("@id", SqlDbType.Int).Value = id;
+        await connection.OpenAsync();
+        await using var reader = await command.ExecuteReaderAsync();
+        while (await reader.ReadAsync()) usage.Add(reader.GetString(0));
+        return usage;
+    }
+
+    public async Task DeleteCourseAsync(int id)
+    {
+        await using var connection = new SqlConnection(_connectionString);
+        await using var command = new SqlCommand("dbo.pr_Course_Delete", connection);
+        command.CommandType = CommandType.StoredProcedure;
+        command.Parameters.Add("@course_id", SqlDbType.Int).Value = id;
+        await connection.OpenAsync();
+        await command.ExecuteNonQueryAsync();
+    }
+
     public async Task<CourseCatalogPage> GetCourseCatalogAsync(string? search, int page)
     {
         var result = new CourseCatalogPage { Search = search };

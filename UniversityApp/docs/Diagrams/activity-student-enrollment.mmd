@@ -1,0 +1,23 @@
+flowchart TD
+  A([Start]) --> B[Student signs in]
+  B --> C{Identity role Student and linked StudentId?}
+  C -- No --> X[Forbid / access denied]
+  C -- Yes --> D[Load current semester and department window]
+  D --> E{Window open?}
+  E -- No --> F[Show unavailable / closed enrollment]
+  E -- Yes --> G[Load department curriculum offerings]
+  G --> H[Student selects offering IDs]
+  H --> I[POST Enroll with antiforgery token]
+  I --> J[Controller re-loads current semester and planner]
+  J --> K{Offering is available and not already selected?}
+  K -- No --> L[Return per-offering failure]
+  K -- Yes --> M[Call pr_Enrollments_Add]
+  M --> N{Database validations pass?}
+  N -- No --> O[Return mapped SQL error]
+  N -- Yes --> P[Insert enrollment and attempt number]
+  P --> Q[Return success]
+  L --> R([End])
+  O --> R
+  Q --> R
+  F --> R
+  X --> R

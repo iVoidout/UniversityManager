@@ -11,6 +11,10 @@
 {
     <div class="alert alert-success">@success</div>
 }
+@if (TempData["PlanningError"] is string error)
+{
+    <div class="alert alert-danger" role="alert">@error</div>
+}
 <div class="card mb-4"><div class="card-body">
     <h2 class="h4">Select an offering</h2>
     <form asp-action="Schedule" method="get" class="row g-3 align-items-end">
@@ -28,6 +32,14 @@
         </div>
         <div class="col-md-3"><button class="btn btn-outline-secondary" type="submit">View schedule</button></div>
     </form>
+    @if (!string.IsNullOrWhiteSpace(Model.OfferingId) && Model.Offerings.Any(o => o.OfferingId == Model.OfferingId))
+    {
+        <form asp-action="Delete" method="post" class="mt-3" data-confirm="Delete this offering and all its weekly meetings? Offerings with enrollments cannot be deleted."
+              data-confirm-title="Delete offering" data-confirm-accept="Delete">
+            <input type="hidden" name="offeringId" value="@Model.OfferingId" />
+            <button class="btn btn-outline-danger" type="submit">Delete offering</button>
+        </form>
+    }
 </div></div>
 <div class="card mb-4"><div class="card-body">
     <h2 class="h4">Add weekly meeting</h2>

@@ -12,6 +12,10 @@ public static class AdminAreas
         [
             new("Manage departments", "View and edit departments and graduation credits.", "AdminPortal", "Departments")
         ]),
+        new("logs", "Database activity", "Review recorded changes to university records.", "layers",
+        [
+            new("Log review", "Search recent database changes.", "AdminPortal", "Logs")
+        ]),
         new("calendar", "Semester management", "Plan academic terms and select the current semester.", "layers",
         [
             new("Manage semesters", "Create semesters, edit dates and set the current semester.", "AdminPortal", "Semesters")

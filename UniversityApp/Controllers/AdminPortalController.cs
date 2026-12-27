@@ -13,6 +13,35 @@ public class AdminPortalController : Controller
 
     public IActionResult Index() => View(PortalPages.Create("Admin", "dashboard"));
 
+    [HttpGet("/logs")]
+    public async Task<IActionResult> Logs(string? tableName, string? logAction, int page = 1)
+    {
+        tableName = string.IsNullOrWhiteSpace(tableName) ? null : tableName.Trim();
+        logAction = string.IsNullOrWhiteSpace(logAction) ? null : logAction.Trim().ToUpperInvariant();
+        if (logAction is not null && logAction is not ("INSERT" or "UPDATE" or "DELETE")) return BadRequest();
+        var model = await _repository.GetDatabaseLogsAsync(tableName, logAction, page);
+        model.Tables = await _repository.GetLogTableOptionsAsync();
+        return View(model);
+    }
+
+    [HttpPost("/logs/delete"), ValidateAntiForgeryToken]
+    public async Task<IActionResult> DeleteLog(long logId, string? tableName, string? logAction, int page = 1)
+    {
+        if (logId <= 0) return BadRequest();
+        try
+        {
+            var deleted = await _repository.DeleteDatabaseLogAsync(logId);
+            TempData[deleted ? "LogSuccess" : "LogError"] = deleted
+                ? "Log entry deleted."
+                : "That log entry no longer exists.";
+        }
+        catch (SqlException)
+        {
+            TempData["LogError"] = "The log entry could not be deleted.";
+        }
+        return RedirectToAction(nameof(Logs), new { tableName, logAction, page });
+    }
+
     [HttpGet]
     public async Task<IActionResult> Departments(string? search, int page = 1)
     {
@@ -130,18 +159,49 @@ public class AdminPortalController : Controller
         }
         catch (SqlException ex)
         {
-            TempData["SemesterError"] = ex.Number == 50124 ? "Semester not found."
-                : $"Current semester could not be updated (SQL error {ex.Number}).";
+            TempData["SemesterError"] = ex.Number switch
+            {
+                50124 => "Semester not found.",
+                2812 => "The current-semester procedure is missing. Run SQL Database/Semester Management.sql in the db_University database.",
+                _ => $"Current semester could not be updated (SQL error {ex.Number})."
+            };
         }
         return RedirectToAction(nameof(Semesters));
     }
 
     [HttpGet]
-    public async Task<IActionResult> Courses(string? search, int page = 1)
+    public async Task<IActionResult> Courses(string? search, int page = 1, int? usedCourseId = null)
     {
         search = string.IsNullOrWhiteSpace(search) ? null : search.Trim();
         if (search?.Length > 150) return BadRequest();
+        if (usedCourseId.HasValue)
+        {
+            try { ViewData["CourseUsage"] = await _repository.GetCourseUsageAsync(usedCourseId.Value); }
+            catch (SqlException) { }
+        }
         return View(await _repository.GetCourseCatalogAsync(search, page));
+    }
+
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> DeleteCourse(int id)
+    {
+        try
+        {
+            await _repository.DeleteCourseAsync(id);
+            TempData["CourseSuccess"] = "Course deleted.";
+        }
+        catch (SqlException ex)
+        {
+            TempData["CourseError"] = ex.Number switch
+            {
+                50107 => "Course not found.",
+                50108 or 547 => "This course is in use and cannot be deleted.",
+                _ => "The course could not be deleted."
+            };
+            if (ex.Number is 50108 or 547)
+                return RedirectToAction(nameof(Courses), new { usedCourseId = id });
+        }
+        return RedirectToAction(nameof(Courses));
     }
 
     [HttpGet]

@@ -1,0 +1,11 @@
+stateDiagram-v2
+  [*] --> NotEnrolled
+  NotEnrolled --> Enrolled : pr_Enrollments_Add succeeds
+  Enrolled --> Enrolled : grade submitted / updated
+  Enrolled --> NotEnrolled : pr_Enrollments_Remove succeeds
+  Enrolled --> [*] : enrollment row deleted
+  note right of Enrolled
+    Grade is optional and stored separately.
+    Withdrawal procedure also deletes the related grade.
+    No waitlist, pending, approved, or rejected persisted enrollment states exist.
+  end note

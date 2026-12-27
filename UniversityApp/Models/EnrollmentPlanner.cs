@@ -20,6 +20,8 @@ public class PlannerOffering
 
 public class EnrollmentPlanner
 {
+    // Matches the semester credit limit enforced by the enrollment procedure.
+    public int CreditLimit => 20;
     public string? SemesterId { get; set; }
     public EnrollmentWindow? Window { get; set; }
     public bool IsOpen => Window?.Status == "Open";

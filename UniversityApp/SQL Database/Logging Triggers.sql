@@ -36,6 +36,58 @@ CREATE TRIGGER tr_Student_Logs
 	END
 GO
 
+-- Logging Trigger: Department_Curriculum
+CREATE OR ALTER TRIGGER dbo.tr_Department_Curriculum_Logs
+ON dbo.Department_Curriculum
+AFTER INSERT, UPDATE, DELETE
+AS
+BEGIN
+    SET NOCOUNT ON;
+    INSERT dbo.Table_Logs (action, table_name, record_id, old_value, new_value, action_date)
+    SELECT
+        CASE WHEN d.department_id IS NULL THEN 'INSERT'
+             WHEN i.department_id IS NULL THEN 'DELETE' ELSE 'UPDATE' END,
+        'Department_Curriculum',
+        CONCAT(COALESCE(i.department_id, d.department_id), '-', COALESCE(i.course_id, d.course_id)),
+        CASE WHEN d.department_id IS NOT NULL THEN
+            (SELECT d.department_id, d.course_id FOR JSON PATH, WITHOUT_ARRAY_WRAPPER) END,
+        CASE WHEN i.department_id IS NOT NULL THEN
+            (SELECT i.department_id, i.course_id FOR JSON PATH, WITHOUT_ARRAY_WRAPPER) END,
+        SYSDATETIME()
+    FROM inserted i
+    FULL OUTER JOIN deleted d
+      ON d.department_id = i.department_id AND d.course_id = i.course_id;
+END
+GO
+
+-- Logging Trigger: Enrollment_Windows
+CREATE OR ALTER TRIGGER dbo.tr_Enrollment_Windows_Logs
+ON dbo.Enrollment_Windows
+AFTER INSERT, UPDATE, DELETE
+AS
+BEGIN
+    SET NOCOUNT ON;
+    INSERT dbo.Table_Logs (action, table_name, record_id, old_value, new_value, action_date)
+    SELECT
+        CASE WHEN d.department_id IS NULL THEN 'INSERT'
+             WHEN i.department_id IS NULL THEN 'DELETE' ELSE 'UPDATE' END,
+        'Enrollment_Windows',
+        CONCAT(COALESCE(i.department_id, d.department_id), '-', COALESCE(i.semester_id, d.semester_id)),
+        CASE WHEN d.department_id IS NOT NULL THEN
+            (SELECT d.department_id, d.semester_id, d.enrollment_start_utc,
+                    d.enrollment_end_utc, d.withdrawal_deadline_utc
+             FOR JSON PATH, WITHOUT_ARRAY_WRAPPER) END,
+        CASE WHEN i.department_id IS NOT NULL THEN
+            (SELECT i.department_id, i.semester_id, i.enrollment_start_utc,
+                    i.enrollment_end_utc, i.withdrawal_deadline_utc
+             FOR JSON PATH, WITHOUT_ARRAY_WRAPPER) END,
+        SYSDATETIME()
+    FROM inserted i
+    FULL OUTER JOIN deleted d
+      ON d.department_id = i.department_id AND d.semester_id = i.semester_id;
+END
+GO
+
 -- Logging Trigger: Staff
 CREATE TRIGGER tr_Staff_Logs
 	ON Staff

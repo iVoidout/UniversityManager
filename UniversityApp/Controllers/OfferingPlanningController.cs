@@ -12,6 +12,29 @@ public class OfferingPlanningController : Controller
     private readonly UniversityRepository _repository;
     public OfferingPlanningController(UniversityRepository repository) => _repository = repository;
 
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> Delete(string offeringId)
+    {
+        if (string.IsNullOrWhiteSpace(offeringId) || offeringId.Length != 11)
+            return BadRequest();
+        try
+        {
+            await _repository.DeleteOfferingAsync(offeringId);
+            TempData["OfferingSuccess"] = "Offering and its weekly meetings deleted.";
+        }
+        catch (SqlException ex)
+        {
+            TempData["PlanningError"] = ex.Number switch
+            {
+                50130 => "Offering not found.",
+                50131 or 547 => "This offering is in use and cannot be deleted.",
+                _ => "The offering could not be deleted."
+            };
+            return RedirectToAction(nameof(Schedule), new { offeringId });
+        }
+        return RedirectToAction("Index", "CourseOfferings");
+    }
+
     [HttpGet]
     public async Task<IActionResult> Create()
     {

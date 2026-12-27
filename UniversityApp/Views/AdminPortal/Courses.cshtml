@@ -12,6 +12,18 @@
 {
     <div class="alert alert-success" role="status">@success</div>
 }
+@if (TempData["CourseError"] is string error)
+{
+    <div class="alert alert-danger" role="alert">
+        @error
+        @if (ViewData["CourseUsage"] is List<string> usage && usage.Count > 0)
+        {
+            <ul class="mb-0 mt-2">
+                @foreach (var item in usage) { <li>@item</li> }
+            </ul>
+        }
+    </div>
+}
 <div class="card mb-4"><div class="card-body">
     <form asp-action="Courses" method="get" class="row g-2 align-items-end">
         <div class="col-md-7">
@@ -32,7 +44,14 @@
             @foreach (var course in Model.Courses)
             {
                 <tr><td>@course.Id</td><td>@course.Title</td><td>@course.Credits</td><td>@course.Type</td>
-                    <td>@course.Department</td><td><a class="btn btn-sm btn-outline-primary" asp-action="Course" asp-route-id="@course.Id">Edit</a></td></tr>
+                    <td>@course.Department</td><td><div class="d-flex gap-2">
+                        <a class="btn btn-sm btn-outline-primary" asp-action="Course" asp-route-id="@course.Id">Edit</a>
+                        <form asp-action="DeleteCourse" method="post" data-confirm="Permanently delete this course? Courses in use cannot be deleted."
+                              data-confirm-title="Delete course" data-confirm-accept="Delete">
+                            <input type="hidden" name="id" value="@course.Id" />
+                            <button class="btn btn-sm btn-outline-danger" type="submit">Delete</button>
+                        </form>
+                    </div></td></tr>
             }
         </tbody>
     </table>

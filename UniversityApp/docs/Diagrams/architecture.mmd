@@ -1,0 +1,25 @@
+flowchart TB
+  Browser[Browser: Razor / Bootstrap / JavaScript]
+  subgraph Web[ASP.NET Core MVC application]
+    Routing[Routing and middleware]
+    Auth[Authentication / authorization middleware]
+    Controllers[Controllers: Student, Instructor, Admin, Account]
+    Models[View models and page models]
+    Repo[UniversityRepository partial classes]
+    IdentitySvc[ASP.NET Core Identity managers]
+    EF[ApplicationDbContext / EF Core SQL Server store]
+    Routing --> Auth --> Controllers
+    Controllers --> Models
+    Controllers --> Repo
+    Controllers --> IdentitySvc
+    IdentitySvc --> EF
+  end
+  subgraph DBs[SQL Server databases / connections]
+    UniDB[(University database<br/>tables, procedures, triggers, views)]
+    AuthDB[(Identity database<br/>AspNetUsers, roles, claims, tokens)]
+  end
+  Browser <--> Routing
+  Repo -->|SqlClient / parameterized SQL and stored procedures| UniDB
+  EF -->|Identity persistence| AuthDB
+  Note[Connection names and actual physical database separation depend on deployment configuration; inspect settings before asserting separate instances.]
+  DBs --- Note

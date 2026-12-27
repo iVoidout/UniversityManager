@@ -6,6 +6,16 @@ namespace UniversityApp.Data;
 
 public partial class UniversityRepository
 {
+    public async Task DeleteOfferingAsync(string offeringId)
+    {
+        await using var connection = new SqlConnection(_connectionString);
+        await using var command = new SqlCommand("dbo.pr_CourseOffering_Delete", connection);
+        command.CommandType = CommandType.StoredProcedure;
+        command.Parameters.Add("@offering_id", SqlDbType.Char, 11).Value = offeringId;
+        await connection.OpenAsync();
+        await command.ExecuteNonQueryAsync();
+    }
+
     public Task<List<RegistrationOption>> GetCourseOptionsAsync() =>
         GetRegistrationOptionsAsync("SELECT course_id, course_title FROM Courses ORDER BY course_title");
 

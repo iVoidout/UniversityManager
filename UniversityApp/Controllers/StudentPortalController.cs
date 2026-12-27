@@ -110,8 +110,34 @@ public class StudentPortalController : Controller
             var current = (await _repository.GetSemestersAsync()).FirstOrDefault(s => s.IsCurrent);
             var planner = await LoadPlannerAsync(user.StudentId.Trim(), current?.SemesterId.Trim());
             var results = new List<PlannerEnrollmentResult>();
-            foreach (var id in (offeringIds ?? []).Distinct())
+            var ids = (offeringIds ?? []).Distinct().ToList();
+            var requested = planner.Offerings.Where(o => ids.Contains(o.OfferingId)).ToList();
+            var conflicting = new HashSet<string>();
+            static bool Overlaps(PlannerOffering x, PlannerOffering y) =>
+                x.Meetings.Any(a => y.Meetings.Any(b =>
+                    a.Day == b.Day && a.Start < b.End && b.Start < a.End));
+            foreach (var offering in requested)
             {
+                if (planner.Offerings.Any(existing => existing.Enrolled &&
+                    existing.OfferingId != offering.OfferingId && Overlaps(offering, existing)))
+                    conflicting.Add(offering.OfferingId);
+            }
+            for (var i = 0; i < requested.Count; i++)
+            for (var j = i + 1; j < requested.Count; j++)
+            {
+                if (Overlaps(requested[i], requested[j]))
+                {
+                    conflicting.Add(requested[i].OfferingId);
+                    conflicting.Add(requested[j].OfferingId);
+                }
+            }
+            foreach (var id in ids)
+            {
+                if (conflicting.Contains(id))
+                {
+                    results.Add(new(id, false, "This offering overlaps another selected offering. Change or remove one before enrolling."));
+                    continue;
+                }
                 var offering = planner.Offerings.FirstOrDefault(o => o.OfferingId == id);
                 if (offering is null || offering.Enrolled)
                 {

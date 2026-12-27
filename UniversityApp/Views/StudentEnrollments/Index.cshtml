@@ -153,7 +153,8 @@
             <h4>Withdraw from a course</h4>
             <p class="text-muted">Search for a student above to withdraw from their schedule, or enter an offering ID below.</p>
             <form asp-action="Withdraw" method="post" class="row g-3 align-items-end"
-                  onsubmit="return confirm('Withdraw this student? Any grade for this enrollment will also be deleted.');">
+                  data-confirm="Withdraw this student? Any grade for this enrollment will also be deleted."
+                  data-confirm-title="Confirm withdrawal" data-confirm-accept="Withdraw">
                 <input type="hidden" name="semesterId" value="@Model.SelectedSemesterId" />
                 <div class="col-md-4">
                     <label for="withdrawStudentId" class="form-label">Student ID</label>
@@ -275,7 +276,8 @@
                                     </td>
                                     <td>
                                         <form asp-action="Withdraw" method="post"
-                                              onsubmit="return confirm('Withdraw this student? Any grade for this enrollment will also be deleted.');">
+                                              data-confirm="Withdraw this student? Any grade for this enrollment will also be deleted."
+                                              data-confirm-title="Confirm withdrawal" data-confirm-accept="Withdraw">
                                             <input type="hidden" name="studentId" value="@Model.StudentId" />
                                             <input type="hidden" name="semesterId" value="@Model.SelectedSemesterId" />
                                             <input type="hidden" name="offeringId" value="@enrollment.OfferingId" />
