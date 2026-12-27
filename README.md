@@ -13,18 +13,34 @@ A web application for managing university academic and administrative processes.
 ## Technologies
 C#, ASP.NET Core MVC (.NET 10), ASP.NET Core Identity, Entity Framework Core, SQL Server, Razor, Bootstrap
 
-## Pictures
-# Student Portal
-<img src="Documentation/Design/StudentPortal.png" width="600">
-<img src="Documentation/Design/Enrollments.png" width="600">
-<img src="Documentation/Design/Enrollments_Choices.png" width="600">
+# Screenshots
 
-# Admin Portal
-<img src="Documentation/Design/AdminPortal.png" width="600">
-<img src="Documentation/Design/LogReview.png" width="600">
-<img src="Documentation/Design/StudentAccounts.png" width="600">
+### Student Portal
 
-## Setup
+<table align="center">
+  <tr>
+    <td align="center"><img src="Documentation/Design/StudentPortal.png" width="440" alt="Student portal dashboard"></td>
+    <td align="center"><img src="Documentation/Design/Enrollments.png" width="440" alt="Student enrollment planner"></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="Documentation/Design/Enrollments_Choices.png" width="440" alt="Available enrollment choices"></td>
+    <td align="center"><img src="Documentation/Design/Enrollments_Alternative.png" width="440" alt="Alternative course offerings"></td>
+  </tr>
+</table>
+
+### Admin Portal
+
+<table align="center">
+  <tr>
+    <td align="center"><img src="Documentation/Design/AdminPortal.png" width="440" alt="Admin portal dashboard"></td>
+    <td align="center"><img src="Documentation/Design/Log_Review.png" width="440" alt="Admin log review"></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="Documentation/Design/StudentAccounts.png" width="440" alt="Student account management"></td>
+    <td align="center"><img src="Documentation/Design/Enrollment_Window.png" width="440" alt="Enrollment window management"></td>
+  </tr>
+</table>
+# Setup
 1. Install the .NET 10 SDK and SQL Server.
 2. Run the scripts in `UniversityApp/SQL Database/`, starting with the database and tables script.
 3. In `UniversityApp/appsettings.json`, set both connection strings (`UniversityDB`, `UniversityAuth`) to your server.
