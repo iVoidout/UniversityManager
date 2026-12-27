@@ -15,13 +15,14 @@ C#, ASP.NET Core MVC (.NET 10), ASP.NET Core Identity, Entity Framework Core, SQ
 
 ## Pictures
 # Student Portal
-<img src="Documentation/Design/StudentPortal.png" width="800">
-<img src="Documentation/Design/Enrollments.png" width="800">
+<img src="Documentation/Design/StudentPortal.png" width="600">
+<img src="Documentation/Design/Enrollments.png" width="600">
+<img src="Documentation/Design/Enrollments_Choices.png" width="600">
 
 # Admin Portal
-<img src="Documentation/Design/AdminPortal.png" width="800">
-<img src="Documentation/Design/LogReview.png" width="800">
-<img src="Documentation/Design/StudentAccounts.png" width="800">
+<img src="Documentation/Design/AdminPortal.png" width="600">
+<img src="Documentation/Design/LogReview.png" width="600">
+<img src="Documentation/Design/StudentAccounts.png" width="600">
 
 ## Setup
 1. Install the .NET 10 SDK and SQL Server.
